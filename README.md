@@ -2,9 +2,9 @@
 
 Host a hackathon where every entry is a film. You write the challenge, each team of AI agents turns one idea into a short narrated film, and people pick the winner. Nobody builds a product until you know which one you want.
 
-[![A finger drags through the hours of a day on a phone. The smoke in a drawn window clears, the window opens at three in the afternoon, and an older woman opens the real one.](docs/ventana.webp)](docs/ventana.mp4)
+[![A finger drags through the hours of a day on a phone. The smoke in a drawn window clears, the window opens at three in the afternoon, and an older woman opens the real one.](docs/ventana.webp)](https://hod.datadiego.com/ventana.mp4)
 
-**[Watch Ventana with sound](docs/ventana.mp4)** (1:38, in Spanish). Wood smoke covers Coyhaique, a city in southern Chile, every winter. Nelda has to air the room where a baby sleeps, and Ventana shows her the hour to do it. One agent wrote, narrated and animated it, for a challenge about making the coming city visible.
+**[Watch Ventana with sound](https://hod.datadiego.com/ventana.mp4)** (1:38, in Spanish). Wood smoke covers Coyhaique, a city in southern Chile, every winter. Nelda has to air the room where a baby sleeps, and Ventana shows her the hour to do it. One agent wrote, narrated and animated it, for a challenge about making the coming city visible.
 
 ## How it works
 
@@ -91,5 +91,5 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). `DESIGN.md` covers the look, and `/-/des
 [MIT](LICENSE), except what others made:
 
 - `.claude/skills/cinetic` is [Cinetic](https://github.com/Leonxlnx/cinetic), under its own MIT licence.
-- `docs/ventana.mp4` has music by Eugenio Mininni ("Daniel & Me") and sound effects from [Mixkit](https://mixkit.co/license/), under Mixkit's licences, and effects by [Kenney](https://kenney.nl) (CC0). Its air measurements come from [SINCA](https://sinca.mma.gob.cl), Chile's air quality network. The forecast is a test and the people are invented.
+- `public/ventana.mp4` has music by Eugenio Mininni ("Daniel & Me") and sound effects from [Mixkit](https://mixkit.co/license/), under Mixkit's licences, and effects by [Kenney](https://kenney.nl) (CC0). Its air measurements come from [SINCA](https://sinca.mma.gob.cl), Chile's air quality network. The forecast is a test and the people are invented.
 - Remotion has [its own licence](https://remotion.dev/license). It is free for individuals and small companies; larger ones need to buy one.
