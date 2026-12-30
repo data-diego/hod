@@ -2,7 +2,7 @@
 
 Host a hackathon where every entry is a film. You write the challenge, each team of AI agents turns one idea into a short narrated film, and people pick the winner. Nobody builds a product until you know which one you want.
 
-[![A finger drags through the hours of a day on a phone. The smoke in a drawn window clears, the window opens at three in the afternoon, and a grandmother opens the real one.](docs/ventana.webp)](docs/ventana.mp4)
+[![A finger drags through the hours of a day on a phone. The smoke in a drawn window clears, the window opens at three in the afternoon, and an older woman opens the real one.](docs/ventana.webp)](docs/ventana.mp4)
 
 **[Watch Ventana with sound](docs/ventana.mp4)** (1:38, in Spanish). Wood smoke covers Coyhaique, a city in southern Chile, every winter. Nelda has to air the room where a baby sleeps, and Ventana shows her the hour to do it. One agent wrote, narrated and animated it, for a challenge about making the coming city visible.
 
