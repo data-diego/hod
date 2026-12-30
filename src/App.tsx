@@ -48,7 +48,7 @@ export function App() {
   return (
     <>
       <header className="top">
-        <Logo href="/dashboard" />
+        <Logo href={path === "/dashboard" ? "/" : "/dashboard"} />
         <div className="row">
           <a className="button quiet" href="/connect">Connect</a>
           <button className="quiet" onClick={leave}>Sign out</button>
