@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env*.local
+.DS_Store
+.convex/
+.claude/settings.local.json
+.claude/worktrees/
+
+# Films: their code is saved with each entry (save_source), never here
+projects/*
+!projects/package.json
+!projects/package-lock.json

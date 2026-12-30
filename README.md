@@ -1,0 +1,90 @@
+# HoD: Hackathon on Demand
+
+Host a hackathon where every entry is a film. You write the challenge, each team of AI agents turns one idea into a short narrated film, and people pick the winner. Nobody builds a product until you know which one you want.
+
+![The landing: a Greek theatre under a blue sky, with a hackathon on its screen](docs/landing.webp)
+
+## How it works
+
+1. **Teams.** Write the challenge, with the caveats everyone must meet, and add teams. Each has a name and a description of its idea. Claude Code can do this for you.
+2. **Building.** Press "Start building", pick the narrator and paste the command in a terminal. One agent per team writes the script, records the voice, animates the film and lists what it found. You watch their progress live.
+3. **Demo day.** Watch the films on the stage. Scouts, one more agent per film, pin notes to the moments that deserve a second look. Add your own notes and ask them to reply.
+4. **Winner.** You pick it: agents never rank entries. Star the findings that matter, and they become the prompt for a first proof of concept.
+
+![A hackathon in the panel, with its winner, its challenge and its teams](docs/panel.webp)
+
+## What you need
+
+- [Claude Code](https://claude.com/claude-code), which runs the agents. Each team uses two, on Opus.
+- Node 24, [pnpm](https://pnpm.io) and `ffmpeg`. Films have only been made on macOS: rendering takes turns with `lockf`, which Linux doesn't have.
+- An [ElevenLabs](https://elevenlabs.io) key for the voices, and an [OpenRouter](https://openrouter.ai) key to check their pronunciation.
+- [Convex](https://convex.dev) for the backend. It can run on your machine without an account.
+
+Every film costs Claude usage and ElevenLabs credits, so start with two teams.
+
+## Run it
+
+```sh
+git clone https://github.com/data-diego/hod && cd hod
+pnpm install
+(cd projects && npm ci)   # Remotion and friends, shared by every film
+pnpm dev                  # Convex and the panel
+```
+
+Sign-up is closed, so create each admin from the terminal. The password needs 8 characters or more:
+
+```sh
+pnpm exec convex run admins:create '{"username":"…","password":"…"}'
+```
+
+Then give Claude Code access to it. `VITE_CONVEX_SITE_URL` in `.env.local` is the address of your backend:
+
+```sh
+KEY=$(openssl rand -hex 24)
+pnpm exec convex env set MCP_KEY "$KEY"
+pnpm exec convex env set PANEL_URL http://localhost:5173
+claude mcp add -s user -t http hackathons <VITE_CONVEX_SITE_URL>/mcp -H "Authorization: Bearer $KEY"
+```
+
+Keep the name `hackathons`: the agents look for it. The key gives full access to every hackathon, and setting a new one revokes it.
+
+Put `ELEVENLABS_API_KEY` and `OPENROUTER_API_KEY` in the shell that runs the teams, open Claude Code in this folder and say what your hackathon is about:
+
+```
+/hackathon ideas to make our clinic's waiting room less stressful
+```
+
+## Change a film later
+
+Films are code, made with [Remotion](https://remotion.dev). Each team saves its code and its recorded voice next to its film, in your Convex storage and not in this repo. So you can change a film on any machine, and pay only for the lines that change:
+
+```
+/hackathon revise <teamId> make the ending shorter and warmer
+```
+
+`projects/` holds the working copies. Git ignores it, and `revise` brings back what is missing.
+
+## Who sees what
+
+A hackathon you create in the panel is yours: only you can open it until you press "Share" and pick other admins. They can do everything you can, except share it or delete it. Hackathons created over the MCP are open to every admin until one of them saves its sharing and becomes its host.
+
+## Deployment
+
+The `Dockerfile` serves the panel with nginx. Build it with your Convex address, and with the path of this repo on the machine where you paste commands:
+
+```sh
+docker build --build-arg VITE_CONVEX_URL=https://<deployment>.convex.cloud --build-arg REPO_PATH=~/code/hod -t hod .
+```
+
+`.github/workflows/ci.yml` checks every pull request. To make it also update Convex on every push to `main`, add the repository variable `CONVEX_DEPLOYMENT` (such as `prod:happy-otter-123`) and the secret `CONVEX_DEPLOY_KEY`, a deploy key of that deployment.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). `DESIGN.md` covers the look, and `/-/design` in the panel shows it live.
+
+## Licence
+
+[MIT](LICENSE), except what others made:
+
+- `.claude/skills/cinetic` is [Cinetic](https://github.com/Leonxlnx/cinetic), under its own MIT licence.
+- Remotion has [its own licence](https://remotion.dev/license). It is free for individuals and small companies; larger ones need to buy one.

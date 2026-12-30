@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          package-manager-cache: false
+      # why: the deploy key isn't in these steps, so install scripts and tests can't read it.
+      - run: npm install -g pnpm@12
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+        env:
+          VITE_CONVEX_URL: https://example.convex.cloud
+      - run: pnpm test
+      # why: a fork has no CONVEX_DEPLOYMENT variable, so it only runs the checks.
+      - name: Update Convex
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.CONVEX_DEPLOYMENT != ''
+        env:
+          EXPECTED_DEPLOYMENT: ${{ vars.CONVEX_DEPLOYMENT }}
+          CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}
+        run: .github/deploy.sh
