@@ -11,12 +11,15 @@
 .temple.right { left: auto; right: var(--edge); scale: -1 1; }
 .hero .top { width: 100%; color: var(--on-sky); }
 .hero .logo { margin-left: -14px; padding: 8px 16px 8px 14px; border-radius: var(--r-control); background: rgb(9 58 112 / 0.72); }
-.hero > :is(h1, .lead, .row) { color: var(--on-sky); margin-inline: 20px; }
+.hero > :is(.kicker, h1, .lead, .row) { color: var(--on-sky); margin-inline: 20px; }
 .hero .repository { padding-inline: 14px; font-variant-numeric: tabular-nums; }
 @media (width < 420px) { .repository span { display: none; } }
 @media (width < 360px) { .hero .repository { display: none; } }
 .repository svg { width: 20px; height: 20px; fill: currentColor; }
-.hero h1 { max-width: 17ch; margin-top: clamp(40px, 6vw, 88px); font-size: clamp(42px, 5.6vw, 82px); line-height: 0.98; letter-spacing: -0.04em; font-weight: 300; }
+.kicker { display: flex; align-items: center; gap: 14px; margin-top: clamp(20px, 3vw, 44px); font-weight: 500; }
+.kicker::before, .kicker::after { content: ""; width: 34px; height: 1px; background: linear-gradient(90deg, transparent, currentColor); }
+.kicker::after { scale: -1 1; }
+.hero h1 { max-width: 17ch; margin-top: 26px; font-size: clamp(42px, 5.6vw, 82px); line-height: 0.98; letter-spacing: -0.04em; font-weight: 300; }
 .lead { max-width: 44ch; margin-top: 22px; font-size: 19px; line-height: 1.45; text-wrap: balance; }
 .hero > .row { justify-content: center; margin-top: 30px; }
 .hero :focus-visible { outline-color: var(--on-sky); }
@@ -26,7 +29,6 @@
 .viewer .row { margin-bottom: 14px; }
 .landing .viewer h2 { margin: 0; line-height: 1.2; }
 .viewer .row small { flex: 1; color: inherit; opacity: 0.75; }
-.viewer kbd { padding: 1px 7px; border-radius: 6px; background: rgb(255 255 255 / 0.18); font: 500 12px/1.5 var(--sans); }
 .viewer video { border-radius: var(--r-card); }
 
 .screening .screen { overflow: hidden; border-radius: var(--r-media); }
@@ -114,9 +116,6 @@
 @keyframes rise { from { opacity: 0; translate: 0 var(--rise, 48px); } }
 @keyframes part { to { transform: translateX(-22%); } }
 
-@media (hover: none) {
-  .viewer kbd { display: none; }
-}
 @media (max-width: 900px) {
   .lead { max-width: 36ch; }
   .backdrop { --clear: 225px; }
@@ -129,6 +128,7 @@
   .feature .cutout img { width: min(320px, 80%); margin-inline: auto; }
 }
 @media (max-width: 600px) {
+  .kicker::before, .kicker::after { display: none; }
   .temple { height: 430px; left: -150px; }
   .temple.right { right: -150px; }
   .screening .overlay { position: static; width: auto; padding-top: 10px; }

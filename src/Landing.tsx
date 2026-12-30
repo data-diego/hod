@@ -76,6 +76,7 @@ export function Landing({ isSignedIn }: { isSignedIn: boolean }) {
             {enter("light")}
           </div>
         </nav>
+        <p className="kicker">Hackathon on Demand</p>
         <h1>Watch ten ideas before you build one</h1>
         <p className="lead">You write the brief. Teams of AI agents answer with short narrated films, and you pick the one worth building.</p>
         <div className="row">
@@ -181,8 +182,8 @@ function WatchFilm() {
       <dialog ref={viewer} className="viewer" aria-label="Ventana, a film in Spanish" closedby="any" onClose={() => film.current!.pause()}>
         <div className="row">
           <h2>Ventana</h2>
-          <small>1:38, in Spanish</small>
-          <button className="glass" onClick={() => viewer.current!.close()}>Close <kbd>Esc</kbd></button>
+          <small>1:38</small>
+          <IconButton label="Close" icon="M18 6 6 18M6 6l12 12" onClick={() => viewer.current!.close()} />
         </div>
         <video ref={film} src="/ventana.mp4" poster={ventana} preload="none" controls playsInline />
       </dialog>
