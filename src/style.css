@@ -43,6 +43,7 @@ small { color: var(--soft); font-weight: 400; font-size: var(--step-1); }
 main { padding: 0 var(--gutter) 40px; }
 .logo { display: inline-flex; align-items: center; gap: 10px; font-size: 21px; font-family: var(--serif); letter-spacing: -0.02em; text-decoration: none; }
 .logo svg { width: 26px; height: 26px; fill: currentColor; }
+.logo span { line-height: 1; padding-top: 0.2em; }
 .tile { background: var(--tile); border-radius: var(--r-card); padding: 18px; box-shadow: var(--lift); }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
 .row.end { justify-content: flex-end; }

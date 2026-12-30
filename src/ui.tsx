@@ -16,7 +16,7 @@ export function Logo() {
   return (
     <a href="/" className="logo" aria-label="HoD, Hackathon on Demand">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 2 7.500V9.500h20V7.500zM4 11h3.500v6.500H4zM10.250 11h3.500v6.500h-3.500zM16.500 11H20v6.500h-3.500zM2 19h20v2.500H2z" /></svg>
-      HoD
+      <span>HoD</span>
     </a>
   );
 }

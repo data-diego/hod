@@ -57,6 +57,12 @@ const TOOLS = [
   { name: "Convex", role: "keeps the panel live" },
 ];
 
+const REASONS = [
+  { title: "Building is the easy part", text: "An agent will build whatever you ask for, including the wrong thing, and it will look finished. By then you have code to defend instead of a question to answer." },
+  { title: "Agents can see now", text: "They draw a frame, look at it and fix it. That makes film a good first draft: you watch someone use the product, a voice tells you why it matters, and a weak idea shows within a minute." },
+  { title: "You bring the brief", text: "Write the problem, the limits and what you know about the people in it. Each team pitches a different way through. If none is right, change the brief and send them in again." },
+];
+
 const REPOSITORY = "https://github.com/data-diego/hod";
 
 export function Landing() {
@@ -73,6 +79,7 @@ export function Landing() {
         <nav className="top" aria-label="Main">
           <Logo />
           <div className="links">
+            <a href="#-why">Why film</a>
             <a href="#-event">The event</a>
             <a href="#-films">Films</a>
             <a href="#-notes">Notes</a>
@@ -82,15 +89,23 @@ export function Landing() {
           <button className="light" onClick={signIn}>Sign in</button>
         </nav>
         <p className="kicker">Hackathon on Demand</p>
-        <h1>Host a hackathon where every entry is a film</h1>
+        <h1>Watch ten ideas before you build one</h1>
+        <p className="lead">You write the brief. Teams of AI agents pitch their answers as short narrated films, while changing direction is still cheap.</p>
         <div className="row">
-          <a className="button big glass" href="#-event">See how it runs</a>
-          <button className="big light" onClick={signIn}>Sign in</button>
+          <a className="button big light" href="/ventana.mp4">Watch a film <small>in Spanish</small></a>
+          <a className="button big glass" href="#-why">Why film</a>
         </div>
         <EventTour />
       </header>
 
       <main>
+        <section className="why" id="-why">
+          <h2>Code is cheap, and so is slop</h2>
+          <ol>
+            {REASONS.map(({ title, text }) => <li key={title}><h3>{title}</h3><p>{text}</p></li>)}
+          </ol>
+        </section>
+
         <section className="tools" aria-label="What makes the films">
           <h2>What goes into each film</h2>
           <ul>
@@ -104,7 +119,7 @@ export function Landing() {
           </figure>
           <div>
             <h2>A description goes in, a narrated film comes out</h2>
-            <p>Each team is one agent. It writes the script, animates it, records the voice and lists what it learned. Nobody builds the product yet, so ten ideas cost you ten short films to watch. Then you pick the winner.</p>
+            <p>Each team is one agent. It writes the script, animates it, records the voice and lists what it learned. You watch the pitches and pick the one worth building.</p>
             <Voices />
           </div>
         </section>
@@ -122,7 +137,7 @@ export function Landing() {
       </main>
 
       <footer className="finale">
-        <h2>The seats are empty and the screen is on</h2>
+        <h2>Bring a brief and see what comes back</h2>
         <div className="row">
           <a className="button big light" href={REPOSITORY}>Run your own</a>
           <button className="big glass" onClick={signIn}>Sign in</button>
@@ -152,7 +167,7 @@ function EventTour() {
         ))}
       </div>
       <div className="window">
-        <div className="bar"><strong>A second life for empty lots</strong><small>Sample hackathon, 4 teams</small></div>
+        <strong className="bar">A second life for empty lots</strong>
         <div className="scene" key={phase} aria-live="polite">
           {phase === 0 && <TeamsScene />}
           {phase === 1 && <BuildingScene />}
