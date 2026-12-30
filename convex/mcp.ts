@@ -35,7 +35,7 @@ const TOOLS: Record<string, Tool> = {
     run: (ctx, { userId }) => ctx.runQuery(internal.agent.listEvents, { userId }),
   },
   get_event: {
-    description: "Read an event: the challenge, the ElevenLabs voice and language its films are narrated in, its teams with their progress and entries, the admins' comments (about one team when they have a teamId, about the whole event when they don't), and the winner if there is one.",
+    description: "Read an event: the challenge, the ElevenLabs voice and language its films are narrated in, its teams with their progress and entries, people's comments (about one team when they have a teamId, about the whole event when they don't), and the winner if there is one.",
     properties: { eventId: id("event") },
     required: ["eventId"],
     run: (ctx, args) => ctx.runQuery(internal.agent.getEvent, args),
@@ -81,7 +81,7 @@ const TOOLS: Record<string, Tool> = {
   create_upload: {
     description:
       'Get a one-time URL for one file. For the film, run: curl -X POST -H "Content-Type: video/mp4" --data-binary @film.mp4 "<uploadUrl>". The response has the storageId that submit_entry needs. For the film\'s code, see save_source.',
-    run: (ctx) => ctx.runMutation(internal.agent.createUpload, {}),
+    run: (ctx, { userId }) => ctx.runMutation(internal.agent.createUpload, { userId }),
   },
   save_source: {
     description: "Keep the code of your team's film, so it can be changed later on any machine. Replaces the code saved before. Get an uploadUrl from create_upload, then run: node .claude/skills/hackathon/source.mjs save <your folder> <uploadUrl>. It prints the storageId.",

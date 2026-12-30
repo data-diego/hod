@@ -1,3 +1,4 @@
+import { ConvexError } from "convex/values";
 import { type ComponentProps, type CSSProperties, type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
 
 export const clock = (seconds: number) =>
@@ -6,6 +7,9 @@ export const clock = (seconds: number) =>
 const TEAM_COLORS = ["#f29a72", "#86c4ee", "#f2c25c", "#b7afee", "#84cba6", "#eaa3bd", "#c8d170", "#d9b48c"];
 
 export const teamColor = (index: number) => ({ "--team": TEAM_COLORS[index % TEAM_COLORS.length] }) as CSSProperties;
+
+/** What the server said went wrong, or the fallback when it isn't meant for people. */
+export const reasonOf = (error: unknown, fallback: string) => (error instanceof ConvexError ? String(error.data) : fallback);
 
 export const PHASES = ["Teams", "Building", "Demo day", "Winner"];
 
@@ -60,6 +64,7 @@ type Field = { name: string; label: string; rows?: number; required?: boolean; v
 /** Calls onSubmit with the trimmed values, then onClose. Stays open and shows the message if onSubmit rejects. */
 export function FormDialog(props: {
   title: string;
+  intro?: string;
   fields: Field[];
   action: string;
   onSubmit: (values: Record<string, string>) => Promise<unknown>;
@@ -72,13 +77,14 @@ export function FormDialog(props: {
     try {
       await props.onSubmit(Object.fromEntries(entries));
       props.onClose();
-    } catch {
-      setError("That didn't save. Check the fields and try again.");
+    } catch (error) {
+      setError(reasonOf(error, "That didn't save. Check the fields and try again."));
     }
   };
   return (
     <Dialog title={props.title} onClose={props.onClose}>
       <form onSubmit={submit}>
+        {props.intro && <p>{props.intro}</p>}
         {props.fields.map(({ name, label, rows, required, value }) => (
           <label key={name}>
             {label}

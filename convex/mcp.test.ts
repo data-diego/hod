@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 import { convexTest } from "convex-test";
 import { beforeEach, expect, test, vi } from "vitest";
-import { api, internal } from "./_generated/api";
+import { api } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { findEvent } from "./model";
 import schema from "./schema";
@@ -182,9 +182,6 @@ test("the panel's functions refuse anyone who isn't signed in", async () => {
   const t = setup();
   await expect(t.query(api.events.list, {})).rejects.toThrow("Sign in first");
   await expect(t.mutation(api.events.create, { title: "x", brief: "" })).rejects.toThrow("Sign in first");
-  await expect(
-    t.mutation(internal.admins.refuseSignUp, { method: { name: "usernamePassword", profile: {} } }),
-  ).rejects.toThrow("Sign-up is closed");
 });
 
 test("keeps the code of a film, replaces it, and deletes it with its team", async () => {

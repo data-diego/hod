@@ -1,7 +1,8 @@
 /// <reference types="vite/client" />
+import { registerUsername } from "@convex-dev/auth/components/username/test";
 import { convexTest } from "convex-test";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { api, internal } from "./_generated/api";
+import { api, components, internal } from "./_generated/api";
 import type { QueryCtx } from "./_generated/server";
 import { hashOf } from "./oauth";
 import schema from "./schema";
@@ -26,8 +27,10 @@ const later = (milliseconds: number) => vi.setSystemTime(Date.now() + millisecon
 
 async function setup() {
   const t = convexTest(schema, import.meta.glob("./**/*.ts"));
+  registerUsername(t);
   const admin = async (name: string) => {
     const id = await t.run((ctx) => ctx.db.insert("users", { name }));
+    await t.run((ctx) => ctx.runMutation(components.authUsername.public.setUsername, { userId: id, username: `${name}@hod.test` }));
     return { id, ...t.withIdentity({ subject: id }) };
   };
   const register = async (redirectUri: string) =>
@@ -139,7 +142,7 @@ test("an agent reaches only what its admin can open", async () => {
   for (const [name, args] of refused) expect(await call(hers, name, args), name).toEqual({ error: "Event not found" });
   expect(await call(hers, "submit_entry", { teamId, ...film })).toHaveProperty("error");
 
-  await ana.mutation(api.events.share, { eventId, sharedWith: [eve.id] });
+  await ana.mutation(api.events.share, { eventId, emails: ["eve@hod.test"] });
   expect(await call(hers, "get_event", { eventId })).toMatchObject({ title: "Mine", host: ana.id });
 });
 

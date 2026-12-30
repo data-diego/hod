@@ -2,7 +2,7 @@ import { ConvexError, v } from "convex/values";
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { action, env, httpAction, internalMutation, internalQuery, mutation, type MutationCtx, query, type QueryCtx } from "./_generated/server";
-import { requireAdmin } from "./model";
+import { requireUser } from "./model";
 import { isOwnResource, readAuthorization, redirectWith, registerClient, toBase64Url } from "./oauthClient";
 
 const MINUTE = 60_000;
@@ -49,7 +49,7 @@ export const approve = action({
 export const connect = internalMutation({
   args: { clientId: v.string(), clientName: v.string(), redirectUri: v.string(), challenge: v.string(), hash: v.string() },
   handler: async (ctx, { clientId, clientName, hash, ...request }) => {
-    const { _id: userId } = await requireAdmin(ctx);
+    const { _id: userId } = await requireUser(ctx);
     const connectionId = await ctx.db.insert("connections", { userId, clientId, clientName });
     await issue(ctx, connectionId, "code", hash, request);
   },
@@ -98,7 +98,7 @@ export const accessOf = internalQuery({
 export const connections = query({
   args: {},
   handler: async (ctx) => {
-    const { _id: userId } = await requireAdmin(ctx);
+    const { _id: userId } = await requireUser(ctx);
     const mine = await ctx.db.query("connections").withIndex("by_userId", (q) => q.eq("userId", userId)).order("desc").take(50);
     const latest = await Promise.all(mine.map(({ _id }) => credentialsOf(ctx, _id).order("desc").first()));
     return mine
@@ -110,7 +110,7 @@ export const connections = query({
 export const disconnect = mutation({
   args: { connectionId: v.id("connections") },
   handler: async (ctx, { connectionId }) => {
-    const { _id: userId } = await requireAdmin(ctx);
+    const { _id: userId } = await requireUser(ctx);
     const connection = await ctx.db.get("connections", connectionId);
     if (connection?.userId === userId) await disconnectAgent(ctx, connectionId);
   },

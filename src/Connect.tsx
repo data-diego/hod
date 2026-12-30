@@ -25,7 +25,7 @@ export function ConnectSteps() {
       </div>
       <ol>
         <li><h3>Add HoD</h3><CopyCommand key={add} command={add} /></li>
-        <li><h3>Sign in</h3>{signIn && <CopyCommand key={signIn} command={signIn} />}<p>Your browser opens. Use the account an admin gave you, and let it in.</p></li>
+        <li><h3>Sign in</h3>{signIn && <CopyCommand key={signIn} command={signIn} />}<p>Your browser opens. Sign in or create an account, and let it in.</p></li>
         <li><h3>Ask for a hackathon</h3><CopyCommand command="Host a hackathon on making our clinic's waiting room less stressful" /></li>
       </ol>
     </div>

@@ -26,7 +26,7 @@ See it at [hod.datadiego.com](https://hod.datadiego.com).
 - An agent: [Claude Code](https://claude.com/claude-code) or [Codex](https://openai.com/codex), on a generous plan. Each team uses two agents on a top model. Every film so far was made with Claude Code on Opus; Codex has the same instructions, but hasn't made one yet.
 - An [ElevenLabs](https://elevenlabs.io) key for the voices, and an [OpenRouter](https://openrouter.ai) key to check their pronunciation.
 - Node 24 and `ffmpeg`. Films have only been made on macOS: rendering takes turns with `lockf`, which Linux doesn't have.
-- An account on a panel: from the admin of [hod.datadiego.com](https://hod.datadiego.com), or on your own (see "Run your own").
+- An account on a panel: create one at [hod.datadiego.com](https://hod.datadiego.com), or run your own (see "Run your own").
 
 Every film costs plan usage and ElevenLabs credits, so start with two teams.
 
@@ -70,7 +70,9 @@ Films are code, made with [Remotion](https://remotion.dev). Each team saves its 
 
 ## Who sees what
 
-A hackathon you create in the panel is yours: only you can open it until you press "Share" and pick other admins. They can do everything you can, except share it or delete it. An agent you connect can open the same hackathons as you, and those it creates are yours. Hackathons created with the server's key are open to every admin until one of them saves its sharing and becomes its host.
+A hackathon you create in the panel is yours: only you can open it until you press "Share" and add other people by the email of their account. Nobody verifies those emails, so ask the person first. They can do everything you can, except share it or delete it. An agent you connect can open the same hackathons as you, and those it creates are yours. Hackathons created with the server's key are open to every admin until one of them saves its sharing and becomes its host.
+
+Anyone can sign up. An account made that way can host 3 hackathons of up to 10 teams, and upload 40 files a day of up to 100 MB each. Admins, created from the terminal, have none of those limits. Uploads that no team submits are deleted within a few hours.
 
 ## Run your own
 
@@ -84,15 +86,23 @@ pnpm exec convex env set PANEL_URL http://localhost:5173
 
 `PANEL_URL` is the address people open. Agents sign in there, so it has to match, without a slash at the end.
 
-Sign-up is closed, so create each admin from the terminal. The password needs 8 characters or more:
+Anyone who can open your panel can sign up, with limits (see "Who sees what"). Create your own account from the terminal, which makes you an admin. The password needs 8 characters or more:
 
 ```sh
-pnpm exec convex run admins:create '{"username":"…","password":"…"}'
+pnpm exec convex run admins:create '{"email":"…","password":"…"}'
+```
+
+There is no email provider, so people can't recover a lost password themselves. These also run from the terminal only:
+
+```sh
+pnpm exec convex run admins:setEmail '{"current":"…","email":"…"}'   # change what someone signs in with
+pnpm exec convex run admins:setPassword '{"email":"…","password":"…"}' # replace a lost password
+pnpm exec convex run admins:adopt '{"email":"…"}'                    # make someone the host of every hackathon without one
 ```
 
 Then connect your agent as above, with your own address before `/mcp`.
 
-An agent that can't open a browser can bring a key instead. It opens every hackathon, and setting a new one revokes it:
+An agent that can't open a browser can bring a key instead. It opens every hackathon, lists those of the admins, and setting a new one revokes it:
 
 ```sh
 KEY=$(openssl rand -hex 24)

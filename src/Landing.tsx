@@ -134,14 +134,13 @@ export function Landing({ isSignedIn }: { isSignedIn: boolean }) {
           <a className="button big light" href={REPOSITORY}>Run your own</a>
           {enter("big glass")}
         </div>
-        <p>HoD is open source. On this one, accounts come from an admin.</p>
         <div className="row">
           <Logo />
           <a href="/design">Design system</a>
         </div>
       </footer>
 
-      {signingIn && <Dialog title="Sign in" onClose={() => setSigningIn(false)}><SignInForm onSignedIn={() => navigation.navigate("/")} /></Dialog>}
+      {signingIn && <Dialog title="Sign in or create an account" onClose={() => setSigningIn(false)}><SignInForm onSignedIn={() => navigation.navigate("/")} /></Dialog>}
     </div>
   );
 }

@@ -79,7 +79,7 @@
 .paper li::marker { color: var(--soft); }
 .paper .hint { color: var(--soft); }
 
-.finale { position: relative; display: grid; grid-template-rows: auto auto auto 1fr; justify-items: center; gap: 20px; min-height: max(56.25vw, 720px); padding: clamp(56px, 7vw, 120px) 20px 24px; text-align: center; color: var(--on-sky); background: #0d1d38 url("./art/theatre.webp") bottom center / cover; }
+.finale { position: relative; display: grid; grid-template-rows: auto auto 1fr; justify-items: center; gap: 20px; min-height: max(56.25vw, 720px); padding: clamp(56px, 7vw, 120px) 20px 24px; text-align: center; color: var(--on-sky); background: #0d1d38 url("./art/theatre.webp") bottom center / cover; }
 .finale h2 { max-width: 18ch; }
 .finale > .row:last-child { align-self: end; justify-content: space-between; width: 100%; padding: 12px 20px; border-radius: var(--r-control); background: rgb(13 20 34 / 0.78); }
 .finale :focus-visible { outline-color: var(--on-sky); }

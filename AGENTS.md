@@ -11,7 +11,7 @@ A panel where people host hackathons. Each agent team turns its description into
 
 ## Layout
 
-- `convex/`: backend. `model.ts` holds the rules; `events.ts`, `notes.ts`, `comments.ts` and `findings.ts` serve the panel (signed-in admins), `agent.ts` and `mcp.ts` serve agents, which sign in through `oauth.ts` as one admin or bring the server's key.
+- `convex/`: backend. `model.ts` holds the rules; `events.ts`, `notes.ts`, `comments.ts` and `findings.ts` serve the panel (signed-in people; those who signed up themselves have limits, admins created with `admins:create` don't), `agent.ts` and `mcp.ts` serve agents, which sign in through `oauth.ts` as one person or bring the server's key.
 - `nginx.conf`: passes `/mcp`, `/token`, `/register` and the OAuth discovery files to Convex, so agents only know the panel's address. `vite.config.ts` does the same in development. A new path of the site goes in `convex/slug.ts`, so no hackathon takes it.
 - `src/`: the landing and the panel, React and plain CSS. Read `DESIGN.md` before you change how they look.
 - `og/`: the link preview, which isn't part of the site. `node og/render.mjs <chrome-headless-shell>` plays the landing's story and writes `public/og.jpg` and `public/og.mp4`. Run it again when the headline or the story changes.

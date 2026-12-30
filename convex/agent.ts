@@ -1,4 +1,5 @@
 import { v } from "convex/values";
+import { internal } from "./_generated/api";
 import { internalMutation, internalQuery } from "./_generated/server";
 import * as model from "./model";
 import { teamFields, entryFields } from "./schema";
@@ -12,10 +13,8 @@ export const listEvents = internalQuery({
   args: { userId },
   handler: async (ctx, { userId }) => {
     const user = userId && (await ctx.db.get("users", userId));
-    const events = await ctx.db.query("events").order("desc").take(100);
-    return events
-      .filter((event) => !user || model.canOpen(user, event))
-      .map(({ _id, title, slug, winner }) => ({ eventId: _id, title, slug, finished: winner !== undefined }));
+    const events = user ? await model.eventsOf(ctx, user) : await model.eventsOfAdmins(ctx);
+    return events.map(({ _id, title, slug, winner }) => ({ eventId: _id, title, slug, finished: winner !== undefined }));
   },
 });
 
@@ -77,13 +76,28 @@ export const postProgress = internalMutation({
   args: { teamId, progress: v.string(), stopped: v.optional(v.boolean()), userId },
   handler: async (ctx, { teamId, progress, stopped, userId }) => {
     await model.reachTeam(ctx, teamId, userId);
+    model.checkLength(progress, "Progress");
     await ctx.db.patch("teams", teamId, { status: stopped ? "waiting" : "building", progress });
   },
 });
 
 export const createUpload = internalMutation({
-  args: {},
-  handler: async (ctx) => ({ uploadUrl: await ctx.storage.generateUploadUrl() }),
+  args: { userId },
+  handler: async (ctx, { userId }) => {
+    await model.countUpload(ctx, userId);
+    return { uploadUrl: await ctx.storage.generateUploadUrl() };
+  },
+});
+
+const HOUR = 60 * 60_000;
+
+export const sweepUploads = internalMutation({
+  args: { after: v.optional(v.number()) },
+  handler: async (ctx, { after = Date.now() - 48 * HOUR }) => {
+    // why: an agent uploads a file before it submits it, so a recent one can still be claimed.
+    const next = await model.deleteUnusedUploads(ctx, after, Date.now() - 3 * HOUR);
+    if (next !== null) await ctx.scheduler.runAfter(0, internal.agent.sweepUploads, { after: next });
+  },
 });
 
 export const saveSource = internalMutation({
