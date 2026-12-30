@@ -11,13 +11,9 @@
 .temple.right { left: auto; right: var(--edge); scale: -1 1; }
 .hero .top { width: 100%; color: var(--on-sky); }
 .hero .logo { margin-left: -14px; padding: 8px 16px 8px 14px; border-radius: var(--r-control); background: rgb(9 58 112 / 0.72); }
-.hero .links { display: flex; gap: 4px; }
-.hero .links a { padding: 8px 14px; border-radius: var(--r-control); text-decoration: none; font-weight: 500; }
-.hero .links a:hover { background: rgb(9 58 112 / 0.4); }
-.hero > :is(.kicker, h1, .lead, .row) { color: var(--on-sky); margin-inline: 20px; }
-.kicker { display: flex; align-items: center; gap: 14px; margin-top: clamp(20px, 3vw, 44px); font-weight: 500; }
-.kicker::before, .kicker::after { content: ""; width: 34px; height: 1px; background: linear-gradient(90deg, transparent, currentColor); }
-.kicker::after { scale: -1 1; }
+.hero > :is(h1, .lead, .row) { color: var(--on-sky); margin-inline: 20px; }
+.repository { margin-top: clamp(20px, 3vw, 44px); }
+.repository svg { width: 16px; height: 16px; fill: currentColor; }
 .hero h1 { max-width: 17ch; margin-top: 26px; font-size: clamp(42px, 5.6vw, 82px); line-height: 0.98; letter-spacing: -0.04em; font-weight: 300; }
 .lead { max-width: 44ch; margin-top: 22px; font-size: 19px; line-height: 1.45; text-wrap: balance; }
 .hero > .row { justify-content: center; margin-top: 30px; }
@@ -80,6 +76,7 @@
 .poc h2 { grid-column: 1 / -1; max-width: 22ch; }
 .poc h3 { font-size: 26px; }
 .poc .findings { padding-top: 26px; }
+.poc .findings > p { margin-top: 8px; color: var(--soft); text-wrap: pretty; }
 .poc .findings ul { margin-top: 10px; }
 .poc .findings li { align-items: center; font-size: 18px; }
 .paper { display: grid; align-content: start; gap: 16px; min-height: 320px; padding: 26px 32px 36px; rotate: 1.2deg; background: var(--tile); box-shadow: var(--lift); font-size: 17px; }
@@ -87,9 +84,12 @@
 .paper li::marker { color: var(--soft); }
 .paper .hint { color: var(--soft); }
 
-.finale { position: relative; display: grid; grid-template-rows: auto auto 1fr; justify-items: center; gap: 20px; min-height: max(56.25vw, 720px); padding: clamp(56px, 7vw, 120px) 20px 24px; text-align: center; color: var(--on-sky); background: #0d1d38 url("./art/theatre.webp") bottom center / cover; }
+.finale { position: relative; display: grid; grid-template-rows: auto auto 1fr; justify-items: center; gap: 20px; min-height: max(56.25vw, 720px); padding: clamp(56px, 7vw, 120px) 20px 24px; text-align: center; color: var(--on-sky); background: linear-gradient(transparent calc(100% - 180px), rgb(13 20 34 / 0.85)), #0d1d38 url("./art/theatre.webp") bottom center / cover; }
 .finale h2 { max-width: 18ch; }
-.finale > .row:last-child { align-self: end; justify-content: space-between; width: 100%; padding: 12px 20px; border-radius: var(--r-control); background: rgb(13 20 34 / 0.78); }
+.base { align-self: end; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; width: 100%; }
+.base nav { display: flex; gap: 24px; }
+.base nav a { padding-block: 8px; font-weight: 500; text-decoration: none; }
+.base nav a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .finale :focus-visible { outline-color: var(--on-sky); }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -116,7 +116,6 @@
   .viewer kbd { display: none; }
 }
 @media (max-width: 900px) {
-  .hero .links { display: none; }
   .lead { max-width: 36ch; }
   .backdrop { --clear: 225px; }
   .feature, .feature.flip, .poc, .agent, .why ol { grid-template-columns: minmax(0, 1fr); }
@@ -128,7 +127,6 @@
   .feature .cutout img { width: min(320px, 80%); margin-inline: auto; }
 }
 @media (max-width: 600px) {
-  .kicker::before, .kicker::after { display: none; }
   .temple { height: 430px; left: -150px; }
   .temple.right { right: -150px; }
   .screening .overlay { position: static; width: auto; padding-top: 10px; }

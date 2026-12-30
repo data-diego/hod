@@ -20,24 +20,24 @@ const TEMPLE = `
 sssssssssssssssssss`.trim().split("\n");
 
 const BRIEF = `
+ooooooooooo
 ppppppppppp
-piiiiiipppp
-piiiiiipppp
+bbbbbbbbbbb
 ppppppppppp
-pooooooooop
+ppiiiiiiipp
+ppiiiiiiipp
 ppppppppppp
-plllllllppp
+ppppbbbpppp
+pplllllllpp
 ppppppppppp
-pllllllllpp
+ppppbbbpppp
+pplllllllpp
 ppppppppppp
-plllllppppp
+ppppbbbpppp
+ppplllllppp
 ppppppppppp
-pbbbbbbpppp
-ppppppppppp
-pllllllllpp
-ppppppppppp
-pllllllpppp
-ppppppppppp`.trim().split("\n");
+bbbbbbbbbbb
+ooooooooooo`.trim().split("\n");
 
 const BRIEF_LEFT = (TEMPLE[0].length - BRIEF[0].length) / 2;
 const BRIEF_TOP = (TEMPLE.length - BRIEF.length) / 2;

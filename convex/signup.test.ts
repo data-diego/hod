@@ -4,7 +4,7 @@ import { registerCore, sessionIdentity } from "@convex-dev/auth/test";
 import { convexTest } from "convex-test";
 import { defineSchema, mutationGeneric } from "convex/server";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { api, internal } from "./_generated/api";
+import { api, components, internal } from "./_generated/api";
 import schema from "./schema";
 
 const HOUR = 60 * 60_000;
@@ -15,10 +15,16 @@ beforeEach(() => {
 });
 afterEach(() => vi.useRealTimers());
 
+const passwords = new Map<string, string>();
+
 // why: Vitest can't load the WebAssembly that the real component hashes with.
 const passwordsWithoutHashing = {
   "./_generated/api.ts": async () => ({}),
-  "./public.ts": async () => ({ _internal_dangerous_setPassword: mutationGeneric(async () => ({ success: true })) }),
+  "./public.ts": async () => ({ _internal_dangerous_setPassword: mutationGeneric(async (_, { userId, password }) => {
+      passwords.set(userId as string, password as string);
+      return { success: true };
+    }),
+  }),
 };
 
 function setup() {
@@ -135,4 +141,43 @@ test("adopt gives the hackathons without a host to one person, who can change th
   const hosts = await t.run(async (ctx) =>
     Promise.all((await ctx.db.query("events").collect()).map(async ({ slug, host }) => [slug, (await ctx.db.get("users", host!))?.name])));
   expect(hosts).toEqual([[slug, "ana"], [hers, "eve"]]);
+});
+
+test("deleting an account takes its hackathons, sign-ins and agents, and its name off what stays", async () => {
+  const { t, signUp, userIdOf, store, exists } = setup();
+  const [ana, eve] = [await signUp("ana"), await signUp("eve")];
+  const userId = await userIdOf("eve");
+  const film = await store(1);
+  const { eventId: hers, teamIds: [herTeam] } = await t.mutation(internal.agent.createEvent, { title: "Hers", brief: "", teams: [{ name: "x", description: "x" }], userId });
+  await t.mutation(internal.agent.submitEntry, { teamId: herTeam, film, ...entry });
+  await eve.mutation(api.events.share, { eventId: hers, emails: ["ana@hod.test"] });
+  await ana.mutation(api.comments.add, { eventId: hers, teamId: herTeam, text: "Nice" });
+
+  const { eventId, teamIds: [teamId] } = await t.mutation(internal.agent.createEvent, {
+    title: "Shared", brief: "", teams: [{ name: "y", description: "y" }], userId: await userIdOf("ana"),
+  });
+  await ana.mutation(api.events.share, { eventId, emails: ["eve@hod.test"] });
+  await eve.mutation(api.comments.add, { eventId, text: "Hi" });
+  await eve.mutation(api.notes.add, { teamId, at: 1, text: "Why?" });
+  await ana.mutation(api.notes.add, { teamId, at: 2, text: "Because" });
+  await t.run(async (ctx) => {
+    const connectionId = await ctx.db.insert("connections", { userId, clientId: "c", clientName: "Claude Code" });
+    await ctx.db.insert("credentials", { connectionId, kind: "access", hash: "h", expiresAt: Date.now() + HOUR });
+  });
+
+  await eve.mutation(api.admins.deleteAccount, {});
+  await t.finishAllScheduledFunctions(vi.runAllTimers);
+
+  await expect(eve.query(api.events.list, {})).rejects.toThrow("Sign in first");
+  expect((await ana.query(api.events.list, {})).map(({ title }) => title)).toEqual(["Shared"]);
+  expect(await exists(film)).toBe(false);
+  expect(await ana.query(api.events.sharedWith, { eventId })).toEqual([]);
+  expect((await ana.query(api.comments.list, { eventId })).map(({ author, text }) => [author, text])).toEqual([["Former member", "Hi"]]);
+  expect((await ana.query(api.notes.list, { teamId })).map(({ author, text }) => [author, text])).toEqual([["Former member", "Why?"], ["ana", "Because"]]);
+  expect(passwords.get(userId)).not.toBe("correct horse battery");
+  await t.run(async (ctx) => {
+    for (const table of ["connections", "credentials"] as const) expect(await ctx.db.query(table).collect()).toEqual([]);
+    expect(await ctx.runQuery(components.auth.public.listSessions, { userId })).toEqual([]);
+  });
+  await signUp("eve");
 });

@@ -49,6 +49,7 @@ export function SignInForm() {
         {isNew && <small>{DEFAULT_MIN_PASSWORD_LENGTH} characters or more. Keep it safe: you can't recover it yourself.</small>}
       </label>
       {error && <p role="alert" className="error">{error}</p>}
+      {isNew && <small>By signing up, you agree to the <a href="/terms" target="_blank">terms</a> and the <a href="/privacy" target="_blank">privacy page</a>.</small>}
       <button className="big" disabled={pending}>{isNew ? "Create account" : "Sign in"}</button>
       <button type="button" className="link" onClick={() => { setIsNew(!isNew); setError(""); }}>
         {isNew ? "I already have an account" : "Create an account"}

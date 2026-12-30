@@ -8,6 +8,7 @@ import { DesignSystem } from "./DesignSystem";
 import { EventPage } from "./EventPage";
 import { EventList } from "./EventList";
 import { Landing, showSection } from "./Landing";
+import { Privacy, Terms } from "./Legal";
 import { Loading } from "./Loading";
 import { SignInPage } from "./SignIn";
 import { Stage } from "./Stage";
@@ -41,6 +42,8 @@ export function App() {
   };
 
   if (path === "/design") return <DesignSystem />;
+  if (path === "/terms") return <Terms />;
+  if (path === "/privacy") return <Privacy />;
   if (isLoading) return <Loading />;
   if (path === "/authorize") return <Authorize isSignedIn={isAuthenticated} />;
   if (path === "/" || isSection(path)) return <Landing isSignedIn={isAuthenticated} />;

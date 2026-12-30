@@ -1,12 +1,16 @@
+import { useAuthActions } from "@convex-dev/auth/react";
 import { useMutation, useQuery } from "convex/react";
 import { useState } from "react";
 import { api } from "../convex/_generated/api";
-import { FormDialog, teamColor } from "./ui";
+import { ConfirmDialog, FormDialog, teamColor } from "./ui";
 
 export function EventList() {
   const events = useQuery(api.events.list);
   const create = useMutation(api.events.create);
+  const deleteAccount = useMutation(api.admins.deleteAccount);
+  const { signOut } = useAuthActions();
   const [creating, setCreating] = useState(false);
+  const [leaving, setLeaving] = useState(false);
 
   return (
     <>
@@ -34,6 +38,16 @@ export function EventList() {
           );
         })}
       </ul>
+      <button className="link leave" onClick={() => setLeaving(true)}>Delete your account</button>
+      {leaving && (
+        <ConfirmDialog title="Delete your account?" action="Delete account" onClose={() => setLeaving(false)}
+          body="The hackathons you host go with it, with their films, and can't be recovered. Your comments and notes in other people's hackathons stay, without your name."
+          onConfirm={async () => {
+            await deleteAccount({});
+            navigation.navigate("/");
+            void signOut();
+          }} />
+      )}
       {creating && (
         <FormDialog
           title="Host a hackathon"

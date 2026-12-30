@@ -74,6 +74,8 @@ A hackathon you create in the panel is yours: only you can open it until you pre
 
 Anyone can sign up. An account made that way can host 3 hackathons of up to 10 teams, and upload 40 files a day of up to 100 MB each. Admins, created from the terminal, have none of those limits. Uploads that no team submits are deleted within a few hours.
 
+Anyone can delete their account at the end of `/dashboard`. The hackathons they host go with it. Their comments and notes in other people's stay, signed "Former member".
+
 ## Run your own
 
 It needs [pnpm](https://pnpm.io) and [Convex](https://convex.dev), which can run on your machine without an account.
@@ -118,7 +120,7 @@ The `Dockerfile` serves the panel with nginx, which also passes `/mcp` and the a
 docker build --build-arg VITE_CONVEX_URL=https://<deployment>.convex.cloud --build-arg REPO_PATH=~/code/hod -t hod .
 ```
 
-Link previews need full addresses, so the `og:image` and `og:video` tags in `index.html` point to hod.datadiego.com. Change them to yours.
+Link previews need full addresses, so the `og:image` and `og:video` tags in `index.html` point to hod.datadiego.com. Change them to yours. The terms and the privacy page (`src/Legal.tsx`) also describe hod.datadiego.com, so rewrite them for your site.
 
 `.github/workflows/ci.yml` checks every pull request. To make it also update Convex on every push to `main`, add the repository variable `CONVEX_DEPLOYMENT` (such as `prod:happy-otter-123`) and the secret `CONVEX_DEPLOY_KEY`, a deploy key of that deployment.
 

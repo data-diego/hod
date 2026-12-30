@@ -17,6 +17,8 @@ const MAX_TEXT = 20_000;
 const MAX_BRIEF = 100_000;
 const DAY = 24 * 60 * 60_000;
 
+export const FORMER_MEMBER = "Former member";
+
 const SIGNED_UP = { events: 3, teams: 10, uploadsPerDay: 40, fileMegabytes: 100 };
 
 export const newTeam = v.object(teamFields);
@@ -135,7 +137,7 @@ export async function commentsOf(ctx: QueryCtx, eventId: Id<"events">) {
     .withIndex("by_eventId", (q) => q.eq("eventId", eventId))
     .take(MAX_COMMENTS);
   return Promise.all(
-    comments.map(async (c) => ({ ...c, author: (await ctx.db.get("users", c.userId))?.name ?? "Former member" })),
+    comments.map(async (c) => ({ ...c, author: (await ctx.db.get("users", c.userId))?.name ?? FORMER_MEMBER })),
   );
 }
 
@@ -284,6 +286,14 @@ export async function removeTeam(ctx: MutationCtx, teamId: Id<"teams">) {
   await deleteFiles(ctx, [team.entry?.film, team.entry?.demo, team.source]);
 }
 
+export async function removeEvent(ctx: MutationCtx, eventId: Id<"events">) {
+  // why: removing a team reads the comments left in its hackathon, so with these gone first a big one fits in a transaction.
+  for (const comment of await commentsOf(ctx, eventId)) await ctx.db.delete("comments", comment._id);
+  for (const team of await teamsOf(ctx, eventId)) await removeTeam(ctx, team._id);
+  for (const { _id } of await sharesOf(ctx, eventId)) await ctx.db.delete("shares", _id);
+  await ctx.db.delete("events", eventId);
+}
+
 const requireFile = async (ctx: MutationCtx, { eventId }: Doc<"teams">, id: Id<"_storage">, type: string) => {
   const file = await ctx.db.system.get("_storage", id);
   if (!file) throw new ConvexError("Uploaded file not found");
@@ -342,6 +352,7 @@ export async function addNotes(
   teamId: Id<"teams">,
   author: string,
   notes: Infer<typeof newNote>[],
+  userId?: Id<"users">,
 ) {
   await getTeam(ctx, teamId);
   if ((await notesOf(ctx, teamId)).length + notes.length > MAX_NOTES) throw new ConvexError("Too many notes");
@@ -349,6 +360,6 @@ export async function addNotes(
     const parent = note.replyTo && (await ctx.db.get("notes", note.replyTo));
     if (note.replyTo && parent?.teamId !== teamId) throw new ConvexError("replyTo is not a note on this team");
     if (!(note.at >= 0)) throw new ConvexError("at must be 0 or more seconds");
-    await ctx.db.insert("notes", { ...note, text: required(note.text, "Note"), teamId, author });
+    await ctx.db.insert("notes", { ...note, text: required(note.text, "Note"), teamId, author, userId });
   }
 }

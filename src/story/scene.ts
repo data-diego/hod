@@ -1,8 +1,8 @@
 import {
-  BoxGeometry, CanvasTexture, Group, InstancedBufferAttribute, InstancedBufferGeometry, MathUtils, Mesh, NearestFilter, PerspectiveCamera,
-  PlaneGeometry, Scene, ShaderMaterial, type Texture, Vector3, Vector4, WebGLRenderer,
+  BoxGeometry, CanvasTexture, Group, InstancedBufferAttribute, InstancedBufferGeometry, LinearMipmapLinearFilter, MathUtils, Mesh, NearestFilter, PerspectiveCamera,
+  PlaneGeometry, Scene, ShaderMaterial, type Texture, Vector2, Vector3, Vector4, WebGLRenderer,
 } from "three";
-import { drawBrief, drawReel, FILM, REEL, WINNER } from "./films";
+import { BRIEF, drawBrief, drawReel, FILM, REEL, WINNER } from "./films";
 import { templeStones } from "./temple";
 import tileFragment from "./tile.frag.glsl?raw";
 import tileVertex from "./tile.vert.glsl?raw";
@@ -16,6 +16,7 @@ const WINNER_HEIGHT = 10;
 const CAPTION_SHARE = 0.27;
 const FRAMES_PER_SECOND = 12;
 const PATH_ROWS = 12;
+const BRIEF_OVERLAP = 1.03;
 const { clamp, smoothstep, lerp, damp } = MathUtils;
 
 type View = { width: number; height: number; y: number; yaw: number; pitch: number };
@@ -60,11 +61,18 @@ export function playStory(section: HTMLElement, canvas: HTMLCanvasElement, onAct
   const reelTexture = pixelTexture(reel.canvas);
   drawReel(reel, 0);
 
+  const paper = canvasOf(BRIEF.width, BRIEF.height);
+  const briefTexture = new CanvasTexture(paper.canvas);
+  briefTexture.flipY = false;
+  briefTexture.minFilter = LinearMipmapLinearFilter;
+  briefTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  drawBrief(paper).then(() => { briefTexture.needsUpdate = true; });
+
   const shadow = floorShadow();
   world.add(shadow);
 
   let stage = WIDE;
-  let tiles = tileMesh(stage, reelTexture);
+  let tiles = tileMesh(stage, reelTexture, briefTexture);
   world.add(tiles);
 
   let act = storyAct(section);
@@ -85,7 +93,7 @@ export function playStory(section: HTMLElement, canvas: HTMLCanvasElement, onAct
     stage = next;
     world.remove(tiles);
     discard(tiles);
-    tiles = tileMesh(stage, reelTexture);
+    tiles = tileMesh(stage, reelTexture, briefTexture);
     world.add(tiles);
   };
 
@@ -100,6 +108,7 @@ export function playStory(section: HTMLElement, canvas: HTMLCanvasElement, onAct
     const current = Math.abs(act - nearest) < 0.3 ? nearest : null;
     if (current !== shown) onAct((shown = current));
 
+    // why: only the link preview (og/card.css) goes dark. The page keeps its own ground.
     const night = smoothstep(act, 0.15, 0.7) * (1 - smoothstep(act, 2.2, 2.75));
     section.style.setProperty("--night-share", `${Math.round(night * 100)}%`);
 
@@ -159,6 +168,7 @@ export function playStory(section: HTMLElement, canvas: HTMLCanvasElement, onAct
     discard(tiles);
     discard(shadow);
     reelTexture.dispose();
+    briefTexture.dispose();
     renderer.dispose();
   };
 }
@@ -185,7 +195,6 @@ function pixelTexture(canvas: HTMLCanvasElement) {
 
 function discard(mesh: Mesh<InstancedBufferGeometry | PlaneGeometry, ShaderMaterial>) {
   mesh.geometry.dispose();
-  mesh.material.uniforms.uBrief?.value.dispose();
   mesh.material.dispose();
 }
 
@@ -214,7 +223,7 @@ function shuffled<T>(items: T[], random: () => number) {
   return items;
 }
 
-function tileMesh({ tiles, shelves, heap }: typeof WIDE, reel: Texture) {
+function tileMesh({ tiles, shelves, heap }: typeof WIDE, reel: Texture, brief: Texture) {
   const { columns, rows, pageColumns, pageRows } = tiles;
   const perFilm = columns * rows;
   const count = pageColumns * pageRows;
@@ -231,7 +240,7 @@ function tileMesh({ tiles, shelves, heap }: typeof WIDE, reel: Texture) {
   const pathColumns = Math.round(columns * 0.45);
 
   const attribute = (size: number) => new InstancedBufferAttribute(new Float32Array(count * size), size);
-  const [brief, film, fallen, built] = [attribute(3), attribute(3), attribute(3), attribute(3)];
+  const [slice, film, fallen, built] = [attribute(3), attribute(3), attribute(3), attribute(3)];
   const [page, cell, seed, role] = [attribute(2), attribute(2), attribute(4), attribute(4)];
   const pages = shuffled(Array.from({ length: count }, (_, i) => i), random);
 
@@ -244,7 +253,7 @@ function tileMesh({ tiles, shelves, heap }: typeof WIDE, reel: Texture) {
     seed.setXYZW(i, random(), random(), random(), random());
 
     const [pageColumn, pageRow] = [pages[i] % pageColumns, Math.floor(pages[i] / pageColumns)];
-    brief.setXYZ(i, (pageColumn - (pageColumns - 1) / 2) * pagePitch, ((pageRows - 1) / 2 - pageRow) * pagePitch, 0);
+    slice.setXYZ(i, (pageColumn - (pageColumns - 1) / 2) * pagePitch, ((pageRows - 1) / 2 - pageRow) * pagePitch, 0);
     page.setXY(i, (pageColumn + 0.5) / pageColumns, (pageRow + 0.5) / pageRows);
     film.setXYZ(i, spot.x + x, spot.y + y, spot.z);
     cell.setXY(i, ((filmIndex % REEL.columns) + (column + 0.5) / columns) / REEL.columns, (Math.floor(filmIndex / REEL.columns) + (row + 0.5) / rows) / REEL.rows);
@@ -272,21 +281,12 @@ function tileMesh({ tiles, shelves, heap }: typeof WIDE, reel: Texture) {
     }
   }
 
-  const paper = canvasOf(pageColumns, pageRows);
-  const briefTexture = pixelTexture(paper.canvas);
-  const write = () => {
-    drawBrief(paper, pageColumns, pageRows);
-    briefTexture.needsUpdate = true;
-  };
-  write();
-  document.fonts.load('400 21px "Newsreader Variable"').then(write);
-
   const geometry = new InstancedBufferGeometry();
   const cube = new BoxGeometry(1, 1, 1);
   geometry.index = cube.index;
   geometry.setAttribute("position", cube.getAttribute("position"));
   geometry.setAttribute("normal", cube.getAttribute("normal"));
-  Object.entries({ aBrief: brief, aFilm: film, aFallen: fallen, aBuilt: built, aPage: page, aCell: cell, aSeed: seed, aRole: role })
+  Object.entries({ aBrief: slice, aFilm: film, aFallen: fallen, aBuilt: built, aPage: page, aCell: cell, aSeed: seed, aRole: role })
     .forEach(([name, values]) => geometry.setAttribute(name, values));
   geometry.instanceCount = count;
 
@@ -297,9 +297,10 @@ function tileMesh({ tiles, shelves, heap }: typeof WIDE, reel: Texture) {
       uAct: { value: 0 },
       uTime: { value: 0 },
       uHatch: { value: 5 },
-      uSizes: { value: new Vector4(pagePitch, pitch * 0.93, pitch * 0.93 * WINNER_ZOOM, pitch) },
+      uSizes: { value: new Vector4(pagePitch * BRIEF_OVERLAP, pitch * 0.93, pitch * 0.93 * WINNER_ZOOM, pitch) },
       uReel: { value: reel },
-      uBrief: { value: briefTexture },
+      uBrief: { value: brief },
+      uPage: { value: new Vector2(pageColumns, pageRows).divideScalar(BRIEF_OVERLAP) },
     },
   }));
   mesh.frustumCulled = false;

@@ -70,6 +70,7 @@ test("gives each event its own readable link and still opens old id links", asyn
   expect((await create("🎉")).slug).toBe("hackathon");
   expect((await create("Films")).slug).toBe("films-2");
   expect((await create("Dashboard")).slug).toBe("dashboard-2");
+  expect((await create("Privacy")).slug).toBe("privacy-2");
   const find = (slug: string) => t.run(async (ctx) => (await findEvent(ctx, slug))?._id);
   expect(await find("senal-unica-2026")).toBe(first.eventId);
   expect(await find(first.eventId)).toBe(first.eventId);

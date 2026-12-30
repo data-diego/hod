@@ -18,8 +18,10 @@ It covers the panel and the landing. The films don't follow it: each team picks 
 - White text goes on `.sky`, which darkens the top of the image so small text stays readable. Don't put text straight on the clouds.
 - Main buttons are ink on sand. On the sky use `.light` for the main one and `.glass` for the rest.
 - The landing is light in both themes. The stage is dark in both. The rest follows the viewer.
-- Motion only confirms or sets the scene, and stops under `prefers-reduced-motion`. The one exception is the story on the landing (`src/story/`), where it carries the message: the tiles of one brief become ten films, nine fall, and all of them build a temple around the last one. There it jumps from act to act instead. The loader (`src/Loading.tsx`) tells the same story small, and stands still as a temple.
+- Motion only confirms or sets the scene, and stops under `prefers-reduced-motion`. The one exception is the story on the landing (`src/story/`), where it carries the message: the tiles of one brief, a hanging cloth, become ten films, nine fall, and all of them build a temple around the last one. There it jumps from act to act instead. The loader (`src/Loading.tsx`) tells the same story small, and stands still as a temple.
 
 ## Artwork (`src/art/`)
 
 Hand-coloured steel engravings in ochre, cream and azure, lit from the upper right. Say that in the prompt for a new one, and ask for no lettering. Save it as WebP, 2048 px wide at most.
+
+The brief (`brief.webp`) is a blank cloth. `drawBrief` in `src/story/films.ts` writes the text on it, so change the words there, not in the image.

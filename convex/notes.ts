@@ -17,7 +17,7 @@ export const add = mutation({
   args: { teamId: v.id("teams"), at, text, replyTo },
   handler: async (ctx, { teamId, ...note }) => {
     const { user } = await openTeam(ctx, teamId);
-    await addNotes(ctx, teamId, user.name, [{ kind: "judge", ...note }]);
+    await addNotes(ctx, teamId, user.name, [{ kind: "judge", ...note }], user._id);
   },
 });
 

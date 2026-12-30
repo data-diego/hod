@@ -1,6 +1,7 @@
 import "@fontsource-variable/geist";
 import "@fontsource-variable/newsreader/opsz.css";
 import { MathUtils } from "three";
+import cloth from "../src/art/brief.webp";
 import { playStory } from "../src/story/scene";
 import "../src/tokens.css";
 import "./card.css";
@@ -13,8 +14,11 @@ declare global {
 }
 
 const FRAMES_PER_SECOND = 30;
+const OPENING_SECONDS = 3.2;
 const STORY_HEIGHT = 5.2;
 const CAPTION_FADE = 0.3;
+// why: people decide in a feed within a second or two, so the film opens on its last scene and rewinds to the brief, where the story starts at 0.
+const REWIND = { from: -1.1, to: -0.2 };
 const TITLE = { from: 11.7, to: 12.9 };
 
 const CAPTIONS = [
@@ -24,7 +28,7 @@ const CAPTIONS = [
   { from: 9.2, to: 11.7, text: "Then you build one" },
 ];
 
-const SCROLL: [second: number, share: number][] = [[0, 0.05], [2.2, 0.06], [4, 0.28], [6.3, 0.42], [8.6, 0.62], [9.2, 0.72], [11.7, 0.93], [16, 1]];
+const SCROLL: [second: number, share: number][] = [[-OPENING_SECONDS, 1], [REWIND.from, 1], [REWIND.to, 0.05], [2.2, 0.06], [4, 0.28], [6.3, 0.42], [8.6, 0.62], [9.2, 0.72], [11.7, 0.93], [16, 1]];
 
 const { clamp, lerp, smootherstep } = MathUtils;
 const find = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
@@ -45,19 +49,24 @@ function scrolledAt(seconds: number) {
   return lerp(start, end, (seconds - from) / (to - from));
 }
 
-function step(frame: number) {
-  const seconds = frame / FRAMES_PER_SECOND;
+function scrollStory(seconds: number) {
   section.style.top = `${-scrolledAt(seconds) * (STORY_HEIGHT - 1) * innerHeight}px`;
-  card.style.setProperty("--title", `${smootherstep(seconds, TITLE.from, TITLE.to)}`);
+}
+
+function step(frame: number) {
+  const filmSeconds = frame / FRAMES_PER_SECOND;
+  const seconds = filmSeconds - OPENING_SECONDS;
+  scrollStory(seconds);
+  card.style.setProperty("--title", `${1 - smootherstep(seconds, REWIND.from, REWIND.to) + smootherstep(seconds, TITLE.from, TITLE.to)}`);
 
   const line = CAPTIONS.find(({ from, to }) => seconds >= from && seconds < to);
   caption.textContent = line?.text ?? "";
-  if (line) caption.style.opacity = `${line.from === 0 && seconds < 1 ? 1 : clamp(Math.min(seconds - line.from, line.to - seconds) / CAPTION_FADE, 0, 1)}`;
+  if (line) caption.style.opacity = `${clamp(Math.min(seconds - line.from, line.to - seconds) / CAPTION_FADE, 0, 1)}`;
 
   const callbacks = waiting;
   waiting = [];
-  callbacks.forEach((callback) => callback(seconds * 1000));
-  card.style.setProperty("--night-share", section.style.getPropertyValue("--night-share"));
+  callbacks.forEach((callback) => callback(filmSeconds * 1000));
+  card.style.setProperty("--night-share", seconds < 0 ? "0%" : section.style.getPropertyValue("--night-share"));
 }
 
 const painted = () => new Promise<void>((done) => paint(() => paint(() => done())));
@@ -68,10 +77,11 @@ window.draw = async (from, to) => {
 };
 
 section.style.height = `${STORY_HEIGHT * 100}vh`;
-section.style.top = "0";
+scrollStory(-OPENING_SECONDS);
 playStory(section, canvas, () => {});
 
 window.ready = (async () => {
   await Promise.all(['300 85px "Newsreader Variable"', '400 21px "Newsreader Variable"', '500 28px "Geist Variable"'].map((font) => document.fonts.load(font)));
+  await Object.assign(new Image(), { src: cloth }).decode();
   while (waiting.length === 0) await painted();
 })();

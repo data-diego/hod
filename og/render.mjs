@@ -9,8 +9,8 @@ import { createServer } from "vite";
 const ROOT = join(import.meta.dirname, "..");
 const SIZE = { width: 1200, height: 630 };
 const FRAMES_PER_SECOND = 30;
-const FRAME_COUNT = 15.5 * FRAMES_PER_SECOND;
-const POSTER_FRAME = 14 * FRAMES_PER_SECOND;
+const OPENING_SECONDS = 3.2;
+const FRAME_COUNT = Math.round((OPENING_SECONDS + 15.5) * FRAMES_PER_SECOND);
 const BROWSERS = 4;
 
 const [browserPath, ...stills] = process.argv.slice(2);
@@ -87,9 +87,10 @@ function ffmpeg(...options) {
 }
 
 function writePreview(folder) {
-  ffmpeg("-i", join(folder, `${POSTER_FRAME}.png`), "-q:v", 3, join(ROOT, "public/og.jpg"));
+  ffmpeg("-i", join(folder, "000.png"), "-q:v", 3, join(ROOT, "public/og.jpg"));
   ffmpeg(
     "-framerate", FRAMES_PER_SECOND, "-i", join(folder, "%03d.png"), "-i", join(ROOT, "og/sound.mp3"),
+    "-af", `adelay=${OPENING_SECONDS * 1000}:all=1`,
     "-c:v", "libx264", "-preset", "slow", "-crf", 27, "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-shortest", "-movflags", "+faststart",
     join(ROOT, "public/og.mp4"),
   );

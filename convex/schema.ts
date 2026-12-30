@@ -60,8 +60,9 @@ export default defineSchema({
   notes: defineTable({
     teamId: v.id("teams"),
     author: v.string(),
+    userId: v.optional(v.id("users")),
     ...noteFields,
-  }).index("by_teamId", ["teamId"]),
+  }).index("by_teamId", ["teamId"]).index("by_userId", ["userId"]),
 
   comments: defineTable({
     eventId: v.id("events"),

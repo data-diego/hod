@@ -1,8 +1,9 @@
 import { ConvexError, v } from "convex/values";
 import { components, internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
-import { internalMutation, type MutationCtx, query } from "./_generated/server";
-import { hostedBy, requireUser, userWithEmail } from "./model";
+import { internalMutation, mutation, type MutationCtx, query } from "./_generated/server";
+import { FORMER_MEMBER, hostedBy, requireUser, userWithEmail } from "./model";
+import { disconnectAgent } from "./oauth";
 
 const MIN_PASSWORD_LENGTH = 8;
 const HOUR = 60 * 60_000;
@@ -13,7 +14,7 @@ const nameFrom = (email: string) => email.split("@")[0];
 
 export const me = query({ args: {}, handler: async (ctx) => (await requireUser(ctx)).name });
 
-// warning: the library doesn't check who calls this, so only functions run from the terminal may use it.
+// warning: the library doesn't check who calls this. Use it only from the terminal, or on the caller's own account.
 async function storePassword(ctx: MutationCtx, userId: Id<"users">, password: string) {
   const stored = await ctx.runMutation(components.authPassword.public._internal_dangerous_setPassword, {
     userId,
@@ -50,6 +51,28 @@ export const signUp = internalMutation({
     // why: the library stores the email after this call, and doesn't pass it here.
     await ctx.scheduler.runAfter(0, internal.admins.nameAfterEmail, { userId });
     return userId;
+  },
+});
+
+/** Deletes the caller's account and the hackathons they host. What they wrote in other people's stays, without their name. */
+export const deleteAccount = mutation({
+  args: {},
+  handler: async (ctx) => {
+    const { _id: userId } = await requireUser(ctx);
+    // why: all of someone's hackathons may not fit in one transaction, so each gets its own.
+    for await (const { _id: eventId } of ctx.db.query("events").withIndex("by_host", (q) => q.eq("host", userId)))
+      await ctx.scheduler.runAfter(0, internal.events.removeWithoutHost, { eventId });
+    for await (const { _id } of ctx.db.query("shares").withIndex("by_userId", (q) => q.eq("userId", userId))) await ctx.db.delete("shares", _id);
+    for (const { _id } of await ctx.db.query("notes").withIndex("by_userId", (q) => q.eq("userId", userId)).collect())
+      await ctx.db.patch("notes", _id, { author: FORMER_MEMBER, userId: undefined });
+    for await (const { _id } of ctx.db.query("connections").withIndex("by_userId", (q) => q.eq("userId", userId))) await disconnectAgent(ctx, _id);
+
+    const sessions = await ctx.runQuery(components.auth.public.listSessions, { userId });
+    await ctx.runMutation(components.auth.public.revokeSessions, { sessionIds: sessions.map(({ sessionId }) => sessionId) });
+    // why: the library can't delete a password, so a random one replaces it.
+    await storePassword(ctx, userId, crypto.randomUUID());
+    await ctx.runMutation(components.authUsername.public.deleteUsername, { userId });
+    await ctx.db.delete("users", userId);
   },
 });
 

@@ -26,7 +26,7 @@ const credentialsOf = (ctx: QueryCtx, connectionId: Id<"connections">) =>
 const issue = (ctx: MutationCtx, connectionId: Id<"connections">, kind: Doc<"credentials">["kind"], hash: string, request?: Doc<"credentials">["request"]) =>
   ctx.db.insert("credentials", { connectionId, kind, hash, expiresAt: Date.now() + LIFETIME[kind], request });
 
-async function disconnectAgent(ctx: MutationCtx, connectionId: Id<"connections">) {
+export async function disconnectAgent(ctx: MutationCtx, connectionId: Id<"connections">) {
   for await (const { _id } of credentialsOf(ctx, connectionId)) await ctx.db.delete("credentials", _id);
   await ctx.db.delete("connections", connectionId);
 }

@@ -1,3 +1,5 @@
+import cloth from "../art/brief.webp";
+
 type Draw = (c: CanvasRenderingContext2D, t: number) => void;
 
 export const FILM = { width: 48, height: 27 };
@@ -165,13 +167,29 @@ export function drawReel(c: CanvasRenderingContext2D, seconds: number) {
   });
 }
 
-export function drawBrief(c: CanvasRenderingContext2D, width: number, height: number) {
-  box(c, "#fffaf0", 0, 0, width, height);
-  const unit = width / 96;
-  c.fillStyle = "#1c1813";
-  c.font = `400 ${19 * unit}px "Newsreader Variable", Georgia, serif`;
-  c.fillText("The brief", 9 * unit, 25 * unit);
-  box(c, "#c98f45", 9 * unit, 33 * unit, 78 * unit, 2 * unit);
-  const lines = [76, 70, 78, 44, 0, 64, 74, 52, 0, 72, 78, 60, 30];
-  lines.forEach((length, i) => box(c, i === 5 || i === 9 ? "#1767ae" : "#8d8373", 9 * unit, (42 + i * 6.6) * unit, length * unit, 2 * unit));
+export const BRIEF = { width: 1024, height: 1440 };
+const FLAT_CLOTH = { middle: 510, top: 333, height: 801 };
+const BRIEF_SECTIONS = [
+  { title: "The problem", text: "Empty lots stay empty for years." },
+  { title: "The limits", text: "Any phone, and no app to install." },
+  { title: "The people", text: "They already stop at the fence." },
+];
+
+export async function drawBrief(c: CanvasRenderingContext2D) {
+  const art = new Image();
+  art.src = cloth;
+  await Promise.all([art.decode(), document.fonts.load('400 21px "Newsreader Variable"')]);
+  c.drawImage(art, 0, 0, BRIEF.width, BRIEF.height);
+  c.textAlign = "center";
+  const write = (text: string, share: number, size: number, color: string) => {
+    c.fillStyle = color;
+    c.font = `400 ${size}px "Newsreader Variable", Georgia, serif`;
+    c.fillText(text, FLAT_CLOTH.middle, FLAT_CLOTH.top + share * FLAT_CLOTH.height);
+  };
+  write("The brief", 0.21, 132, "#2b1d10");
+  BRIEF_SECTIONS.forEach(({ title, text }, i) => {
+    const share = 0.39 + i * 0.215;
+    write(title, share, 36, "#1b5a97");
+    write(text, share + 0.066, 44, "#2b1d10");
+  });
 }

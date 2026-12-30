@@ -42,7 +42,8 @@ const REASONS = [
   { title: "You bring the brief", text: "Write the problem, the limits and what you know about the people in it. Each team pitches a different way through. If none is right, change the brief and send them in again." },
 ];
 
-const REPOSITORY = "https://github.com/data-diego/hod";
+export const REPOSITORY = "https://github.com/data-diego/hod";
+const REPOSITORY_API = "https://api.github.com/repos/data-diego/hod";
 
 export function showSection(path: string, behavior?: ScrollBehavior) {
   document.getElementById(path.slice(1))?.scrollIntoView({ behavior });
@@ -68,19 +69,11 @@ export function Landing({ isSignedIn }: { isSignedIn: boolean }) {
         </div>
         <nav className="top" aria-label="Main">
           <Logo />
-          <div className="links">
-            <a href="/how">How it works</a>
-            <a href="/agent">Your agent</a>
-            <a href="/why">Why film</a>
-            <a href="/films">Films</a>
-            <a href="/findings">Findings</a>
-            <a href={REPOSITORY}>GitHub</a>
-          </div>
           {enter("light")}
         </nav>
-        <p className="kicker">Hackathon on Demand</p>
+        <RepositoryLink />
         <h1>Watch ten ideas before you build one</h1>
-        <p className="lead">You write the brief. Teams of AI agents pitch their answers as short narrated films, while changing direction is still cheap.</p>
+        <p className="lead">You write the brief. Teams of AI agents answer with short narrated films, and you pick the one worth building.</p>
         <div className="row">
           <WatchFilm />
           <a className="button big glass" href="/agent">Connect your agent</a>
@@ -124,6 +117,7 @@ export function Landing({ isSignedIn }: { isSignedIn: boolean }) {
           <div>
             <h2>Scouts watch the films beside you</h2>
             <p>They pin a note to the second it matters: a caveat the film skips, or an idea worth following. Pin your own, and ask them to answer.</p>
+            <p>Here they watch Lotview, an example pitch: hold your phone up to an empty lot and see what it could become.</p>
             <Screening still={lotview} alt="A hand holds a phone up to an empty lot. On its screen the lot is full of trees." notes={LOTVIEW_NOTES} />
           </div>
           <figure className="cutout"><img src={owl} alt="Engraving of an owl on a stack of film cans, looking through opera glasses" loading="lazy" /></figure>
@@ -138,14 +132,34 @@ export function Landing({ isSignedIn }: { isSignedIn: boolean }) {
           <a className="button big light" href={REPOSITORY}>Run your own</a>
           {enter("big glass")}
         </div>
-        <div className="row">
+        <div className="base">
           <Logo />
-          <a href="/design">Design system</a>
+          <nav aria-label="Footer">
+            <a href={REPOSITORY}>GitHub</a>
+            <a href="/terms">Terms</a>
+            <a href="/privacy">Privacy</a>
+          </nav>
         </div>
       </footer>
 
       {signingIn && <Dialog title="Sign in or create an account" onClose={() => setSigningIn(false)}><SignInForm /></Dialog>}
     </div>
+  );
+}
+
+function RepositoryLink() {
+  const [stars, setStars] = useState<number>();
+  useEffect(() => {
+    fetch(REPOSITORY_API)
+      .then((response) => (response.ok ? response.json() : Promise.reject(new Error(`GitHub answered ${response.status}`))))
+      .then(({ stargazers_count }: { stargazers_count: number }) => setStars(stargazers_count))
+      .catch((error) => console.warn("The stars couldn't be loaded", error));
+  }, []);
+  return (
+    <a className="button glass repository" href={REPOSITORY} aria-label={stars === undefined ? undefined : `GitHub, stars: ${stars}`}>
+      GitHub
+      {stars !== undefined && <><svg viewBox="0 0 24 24" aria-hidden="true"><path d={STAR} /></svg>{stars.toLocaleString("en")}</>}
+    </a>
   );
 }
 
@@ -225,7 +239,8 @@ function PoC() {
     <section className="poc" id="findings">
       <h2>Star what matters, and the prompt for the first build follows</h2>
       <div className="findings">
-        <h3>What Lotview found</h3>
+        <h3>What the Lotview team found</h3>
+        <p>Lotview is the example film above, about seeing what an empty lot could become.</p>
         <ul>
           {FINDINGS.map(({ text }, i) => (
             <li key={text}>

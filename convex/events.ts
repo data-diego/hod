@@ -1,7 +1,7 @@
 import { ConvexError, v } from "convex/values";
 import { components } from "./_generated/api";
-import { mutation, query } from "./_generated/server";
-import { addTeams, canOpen, checkBrief, checkLength, commentsOf, createEvent, eventsOf, findEvent, isHost, openAsHost, openEvent, openTeam, removeTeam, requireUser, shareEvent, sharesOf, teamsOf, updateTeam, withUrls } from "./model";
+import { internalMutation, mutation, query } from "./_generated/server";
+import { addTeams, canOpen, checkBrief, checkLength, createEvent, eventsOf, findEvent, isHost, openAsHost, openEvent, openTeam, removeEvent, removeTeam, requireUser, shareEvent, sharesOf, teamsOf, updateTeam, withUrls } from "./model";
 import { teamFields } from "./schema";
 import { VOICES } from "./voices";
 
@@ -85,11 +85,13 @@ export const remove = mutation({
   args: { eventId: v.id("events") },
   handler: async (ctx, { eventId }) => {
     await openAsHost(ctx, eventId);
-    for (const team of await teamsOf(ctx, eventId)) await removeTeam(ctx, team._id);
-    for (const comment of await commentsOf(ctx, eventId)) await ctx.db.delete("comments", comment._id);
-    for (const { _id } of await sharesOf(ctx, eventId)) await ctx.db.delete("shares", _id);
-    await ctx.db.delete("events", eventId);
+    await removeEvent(ctx, eventId);
   },
+});
+
+export const removeWithoutHost = internalMutation({
+  args: { eventId: v.id("events") },
+  handler: async (ctx, { eventId }) => removeEvent(ctx, eventId),
 });
 
 export const addTeam = mutation({
