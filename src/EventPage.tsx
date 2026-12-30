@@ -6,6 +6,7 @@ import { VOICES, voiceOf } from "../convex/voices";
 import { Comments } from "./Comments";
 import { EditableMarkdown, EditableText } from "./Editable";
 import { stageHref } from "./links";
+import { Loading } from "./Loading";
 import { ShareDialog } from "./ShareDialog";
 import { ConfirmDialog, CopyCommand, Dialog, FormDialog, IconButton, PHASES, teamColor, TRASH } from "./ui";
 
@@ -28,7 +29,7 @@ export function EventPage({ slug }: { slug: string }) {
   const update = useMutation(api.events.update);
   const comments = useQuery(api.comments.list, data ? { eventId: data.event._id } : "skip") ?? [];
   const [open, setOpen] = useState<Open | null>(null);
-  if (data === undefined) return <p className="empty">Loading…</p>;
+  if (data === undefined) return <Loading />;
   if (data === null) return <p className="empty">This hackathon doesn't exist. <a href="/">Back</a></p>;
 
   const { event, teams, hosting } = data;

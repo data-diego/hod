@@ -3,7 +3,7 @@ import { ConvexError, type Infer, type ObjectType, v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
 import { teamFields, entryFields, noteFields } from "./schema";
-import { slugify } from "./slug";
+import { RESERVED_SLUGS, slugify } from "./slug";
 
 const MAX_TEAMS = 50;
 const MAX_NOTES = 500;
@@ -48,6 +48,21 @@ export async function openTeam(ctx: QueryCtx, id: Id<"teams">) {
   await requireAdmin(ctx);
   const team = await getTeam(ctx, id);
   return { team, ...(await openEvent(ctx, team.eventId)) };
+}
+
+/** For agents. Without a userId the caller holds the server's key, which opens every hackathon. */
+export async function reachEvent(ctx: QueryCtx, id: Id<"events">, userId?: Id<"users">) {
+  const event = await getEvent(ctx, id);
+  if (!userId) return event;
+  const user = await ctx.db.get("users", userId);
+  if (!user || !canOpen(user, event)) throw new ConvexError("Event not found");
+  return event;
+}
+
+export async function reachTeam(ctx: QueryCtx, id: Id<"teams">, userId?: Id<"users">) {
+  const team = await getTeam(ctx, id);
+  await reachEvent(ctx, team.eventId, userId);
+  return team;
 }
 
 export async function openAsHost(ctx: QueryCtx, id: Id<"events">) {
@@ -114,7 +129,7 @@ export async function findEvent(ctx: QueryCtx, slug: string) {
 async function freeSlug(ctx: QueryCtx, title: string) {
   const base = slugify(title) || "hackathon";
   let slug = base;
-  for (let n = 2; await eventBySlug(ctx, slug); n++) slug = `${base}-${n}`;
+  for (let n = 2; RESERVED_SLUGS.has(slug) || (await eventBySlug(ctx, slug)); n++) slug = `${base}-${n}`;
   return slug;
 }
 

@@ -22,7 +22,7 @@ Request: $ARGUMENTS
 1. Ask, in one round, only what you can't find: the problem, who has it, the caveats every team must meet, what was already ruled out. For an existing product, put the relevant facts and sample data in the challenge.
 2. Write the challenge in markdown, in the language of its users. Give the caveats their own section, worded so anyone can check whether a film meets them.
 3. Propose teams, as many as the user wants (four if they don't say). Each has a short memorable name and a description of two or three sentences: what the product is, for whom, and what makes it different. Plan them together, since agents left to think alone return the same idea, and replace near-duplicates.
-4. The user keeps, edits or adds teams. Then `create_event` or `add_teams`, and give them the link to the panel: `<panel>/<slug>`, with the `slug` from `create_event` or `get_event`. The MCP's instructions say where the panel is; if they don't, it is the address `pnpm dev` prints.
+4. The user keeps, edits or adds teams. Then `create_event` or `add_teams`, and give them the link to the panel: `<panel>/<slug>`, with the `slug` from `create_event` or `get_event`. The MCP's instructions say where the panel is; if they don't, it is the address `pnpm dev` prints. If the `hackathons` tools are missing or ask to sign in, `<panel>/agent` shows how to connect.
 
 Say so instead of hosting when one direction is clearly right, or when the hard part wouldn't show in a film (a migration, load, accuracy): that needs a spike.
 
@@ -33,6 +33,8 @@ Read the event with `get_event`. Run the teams that have no entry, or the ones t
 Check that both keys are there with `[ -n "$ELEVENLABS_API_KEY" ]` and `[ -n "$OPENROUTER_API_KEY" ]`, without printing them. If one is missing, stop and say so: every film is narrated, and its pronunciation is checked.
 
 Call the Workflow tool with `scriptPath` set to the absolute path of `.claude/skills/hackathon/run.workflow.js` and `args`: `{root: <repo root>, eventId, challenge: <the brief>, voice: <voice from get_event>, teams: [{teamId, name, description}]}`. The user asking for the run is the go-ahead.
+
+Without a Workflow tool, as in Codex, do what that file does yourself: for each team, start a subagent, or work through them one at a time. Give it the prompt from `build` in that file, with `.claude/agents/hackathon-team.md` as its instructions, and when it has submitted, one more with `.claude/agents/hackathon-scout.md`. Where they say to load a skill, read `.claude/skills/<name>/SKILL.md`.
 
 When it ends, list which films are ready and which teams failed, with the reason. For each failed team, `post_progress` with a short reason and `stopped: true`, so the host can start it again.
 

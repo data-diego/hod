@@ -28,7 +28,7 @@ export default defineSchema({
     slug: v.string(),
     brief: v.string(),
     voiceId: v.optional(v.string()),
-    // why: hackathons created over the MCP have no host, and every admin can open those.
+    // why: hackathons created with the server's key have no host, and every admin can open those.
     host: v.optional(v.id("users")),
     sharedWith: v.optional(v.array(v.id("users"))),
     winner: v.optional(v.object({ teamId: v.id("teams"), why: v.string() })),
@@ -56,6 +56,21 @@ export default defineSchema({
     userId: v.id("users"),
     text: v.string(),
   }).index("by_eventId", ["eventId"]),
+
+  connections: defineTable({
+    userId: v.id("users"),
+    clientId: v.string(),
+    clientName: v.string(),
+  }).index("by_userId", ["userId"]),
+
+  credentials: defineTable({
+    connectionId: v.id("connections"),
+    kind: v.union(v.literal("code"), v.literal("access"), v.literal("refresh")),
+    hash: v.string(),
+    expiresAt: v.number(),
+    usedAt: v.optional(v.number()),
+    request: v.optional(v.object({ redirectUri: v.string(), challenge: v.string() })),
+  }).index("by_hash", ["hash"]).index("by_connectionId", ["connectionId"]).index("by_expiresAt", ["expiresAt"]),
 
   findings: defineTable({
     teamId: v.id("teams"),

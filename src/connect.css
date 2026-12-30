@@ -1,0 +1,24 @@
+.connect { display: grid; gap: 28px; align-content: start; padding: clamp(22px, 3vw, 40px); border-radius: var(--r-card); background: light-dark(var(--night), var(--tile)); color: var(--on-sky); }
+.connect > .row button { --fill: rgb(255 255 255 / 0.1); color: inherit; }
+.connect > .row button[aria-pressed="true"] { --fill: var(--sand); color: var(--basalt); }
+.connect ol { display: grid; gap: 26px; counter-reset: step; }
+.connect li { counter-increment: step; }
+.connect h3 { font-size: 26px; }
+.connect h3::before { content: counter(step) ". "; }
+.connect li > p { color: #c3cede; }
+.connect .command { margin: 10px 0 8px; background: rgb(255 255 255 / 0.08); }
+.connect .command button { --fill: rgb(255 255 255 / 0.14); color: inherit; }
+.connect :focus-visible { outline-color: var(--on-sky); }
+
+.connecting { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 32px clamp(24px, 4vw, 64px); align-items: start; }
+.connecting section { margin: 0; }
+.connecting section > p { margin-top: 10px; color: var(--soft); }
+.connecting section li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.connecting b { font-weight: 500; overflow-wrap: anywhere; }
+
+.gate .tile p { overflow-wrap: anywhere; }
+.gate .authorize { display: grid; gap: 18px; width: min(460px, calc(100vw - 48px)); }
+
+@media (max-width: 900px) {
+  .connecting { grid-template-columns: minmax(0, 1fr); }
+}

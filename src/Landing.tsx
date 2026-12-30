@@ -1,37 +1,16 @@
-import { type CSSProperties, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { VOICES } from "../convex/voices";
 import owl from "./art/owl.webp";
 import poet from "./art/poet.webp";
-import garden from "./art/still-garden.webp";
-import lanterns from "./art/still-lanterns.webp";
 import lotview from "./art/still-lotview.webp";
-import model from "./art/still-model.webp";
 import temple from "./art/temple.webp";
+import { ConnectSteps } from "./Connect";
 import "./landing.css";
 import { SignInForm } from "./SignIn";
-import { clock, Dialog, IconButton, Logo, PHASES, STAR, teamColor } from "./ui";
-
-const TEAMS = [
-  { name: "Lantern Row", still: lanterns, description: "Neighbours book a stall for one night, and the lot becomes a market.", progress: "Recording the narration" },
-  { name: "Rain Room", still: garden, description: "A garden that drinks the storm water the block can't drain.", progress: "Animating the first storm" },
-  { name: "Lotview", still: lotview, description: "Point your phone at a fence and see what could stand behind it.", progress: "Writing the script" },
-  { name: "Paper Block", still: model, description: "A paper model on a library table, where each fold is a vote.", progress: "Checking how street names sound" },
-];
-
-const PHASE_ICONS = [
-  "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.870M16 3.130a4 4 0 0 1 0 7.750",
-  "M4 11v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8zM4 11l-.8-3.200 16-4 .8 3.200zM8 6.600l3 3.400M13 5.400l3 3.400",
-  "M3 4h18v12H3zM12 16v4M8 20h8M10 7.500v5l4.500-2.500z",
-  "M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 5H3v2a4 4 0 0 0 4 4M17 5h4v2a4 4 0 0 1-4 4",
-];
+import { Story } from "./story/Story";
+import { clock, Dialog, IconButton, Logo, STAR } from "./ui";
 
 type SampleNote = { kind: "judge" | "headsUp" | "further"; author: string; at: number; text: string };
-
-const LANTERN_NOTES: SampleNote[] = [
-  { kind: "judge", author: "You", at: 14, text: "I'd go to this tonight. Who sweeps up after?" },
-  { kind: "headsUp", author: "Heads up", at: 41, text: "The lot has no power. The film shows forty lamps." },
-  { kind: "further", author: "Looking further", at: 72, text: "The same booking could run the empty shopfronts." },
-];
 
 const LOTVIEW_NOTES: SampleNote[] = [
   { kind: "headsUp", author: "Heads up", at: 12, text: "This needs a phone from the last few years. The challenge asked for any phone." },
@@ -49,12 +28,11 @@ const FINDINGS = [
   { text: "Nobody asked for accounts.", step: "Let people leave an idea without signing up." },
 ];
 
-const TOOLS = [
-  { name: "Claude Code", role: "directs each team" },
-  { name: "Remotion", role: "draws the frames" },
-  { name: "ElevenLabs", role: "speaks the script" },
-  { name: "OpenRouter", role: "checks the pronunciation" },
-  { name: "Convex", role: "keeps the panel live" },
+const NEEDS = [
+  { name: "A big Claude or ChatGPT plan", role: "Each film takes two agents on a top model" },
+  { name: "An ElevenLabs key", role: "It speaks the script" },
+  { name: "An OpenRouter key", role: "It checks the pronunciation" },
+  { name: "Your computer", role: "The films render there" },
 ];
 
 const REASONS = [
@@ -65,9 +43,17 @@ const REASONS = [
 
 const REPOSITORY = "https://github.com/data-diego/hod";
 
-export function Landing() {
+export function showSection(path: string, behavior?: ScrollBehavior) {
+  document.getElementById(path.slice(1))?.scrollIntoView({ behavior });
+}
+
+export function Landing({ isSignedIn }: { isSignedIn: boolean }) {
   const [signingIn, setSigningIn] = useState(false);
-  const signIn = () => setSigningIn(true);
+  const enter = (look: string) => isSignedIn
+    ? <a className={`button ${look}`} href="/">Your hackathons</a>
+    : <button className={look} onClick={() => setSigningIn(true)}>Sign in</button>;
+
+  useEffect(() => showSection(location.pathname, "instant"), []);
 
   return (
     <div className="landing">
@@ -79,41 +65,47 @@ export function Landing() {
         <nav className="top" aria-label="Main">
           <Logo />
           <div className="links">
-            <a href="#-why">Why film</a>
-            <a href="#-event">The event</a>
-            <a href="#-films">Films</a>
-            <a href="#-notes">Notes</a>
-            <a href="#-findings">Findings</a>
+            <a href="/how">How it works</a>
+            <a href="/agent">Your agent</a>
+            <a href="/why">Why film</a>
+            <a href="/films">Films</a>
+            <a href="/findings">Findings</a>
             <a href={REPOSITORY}>GitHub</a>
           </div>
-          <button className="light" onClick={signIn}>Sign in</button>
+          {enter("light")}
         </nav>
         <p className="kicker">Hackathon on Demand</p>
         <h1>Watch ten ideas before you build one</h1>
         <p className="lead">You write the brief. Teams of AI agents pitch their answers as short narrated films, while changing direction is still cheap.</p>
         <div className="row">
           <a className="button big light" href="/ventana.mp4">Watch a film <small>in Spanish</small></a>
-          <a className="button big glass" href="#-why">Why film</a>
+          <a className="button big glass" href="/agent">Connect your agent</a>
         </div>
-        <EventTour />
       </header>
 
+      <Story />
+
       <main>
-        <section className="why" id="-why">
+        <section className="agent" id="agent">
+          <div>
+            <h2>It all runs in your agent</h2>
+            <p>Connect Claude Code or Codex and sign in. Your agent writes the brief with you, sends in the teams and brings back their films. You watch and decide here.</p>
+            <dl>
+              {NEEDS.map(({ name, role }) => <div key={name}><dt>{name}</dt><dd>{role}</dd></div>)}
+            </dl>
+            <p>Any agent that speaks MCP can plan a hackathon. To make the films it also needs <a href={`${REPOSITORY}#get-the-film-kit`}>the film kit</a>, which so far has only run in Claude Code on a Mac.</p>
+          </div>
+          <ConnectSteps />
+        </section>
+
+        <section className="why" id="why">
           <h2>Code is cheap, and so is slop</h2>
           <ol>
             {REASONS.map(({ title, text }) => <li key={title}><h3>{title}</h3><p>{text}</p></li>)}
           </ol>
         </section>
 
-        <section className="tools" aria-label="What makes the films">
-          <h2>What goes into each film</h2>
-          <ul>
-            {TOOLS.map(({ name, role }) => <li key={name}><strong>{name}</strong>{role}</li>)}
-          </ul>
-        </section>
-
-        <section className="feature" id="-films">
+        <section className="feature" id="films">
           <figure>
             <img src={poet} alt="Engraving of an ancient poet in studio headphones, speaking into a microphone" loading="lazy" />
           </figure>
@@ -124,7 +116,7 @@ export function Landing() {
           </div>
         </section>
 
-        <section className="feature flip" id="-notes">
+        <section className="feature flip" id="notes">
           <div>
             <h2>Scouts watch the films beside you</h2>
             <p>They pin a note to the second it matters: a caveat the film skips, or an idea worth following. Pin your own, and ask them to answer.</p>
@@ -140,98 +132,16 @@ export function Landing() {
         <h2>Bring a brief and see what comes back</h2>
         <div className="row">
           <a className="button big light" href={REPOSITORY}>Run your own</a>
-          <button className="big glass" onClick={signIn}>Sign in</button>
+          {enter("big glass")}
         </div>
         <p>HoD is open source. On this one, accounts come from an admin.</p>
         <div className="row">
           <Logo />
-          <a href="/-/design">Design system</a>
+          <a href="/design">Design system</a>
         </div>
       </footer>
 
-      {signingIn && <Dialog title="Sign in" onClose={() => setSigningIn(false)}><SignInForm /></Dialog>}
-    </div>
-  );
-}
-
-function EventTour() {
-  const [phase, setPhase] = useState(2);
-  return (
-    <div className="tour" id="-event">
-      <div className="phases" role="group" aria-label="Phases of a hackathon">
-        {PHASES.map((name, i) => (
-          <button key={name} aria-pressed={i === phase} onClick={() => setPhase(i)}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={PHASE_ICONS[i]} /></svg>
-            {name}
-          </button>
-        ))}
-      </div>
-      <div className="window">
-        <strong className="bar">A second life for empty lots</strong>
-        <div className="scene" key={phase} aria-live="polite">
-          {phase === 0 && <TeamsScene />}
-          {phase === 1 && <BuildingScene />}
-          {phase === 2 && <DemoDayScene />}
-          {phase === 3 && <WinnerScene />}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function TeamsScene() {
-  return (
-    <div className="split">
-      <div className="brief">
-        <h3>The challenge</h3>
-        <p>There are lots on our streets that have been fenced for years. Show us what one could become by next summer.</p>
-        <h3>Caveats</h3>
-        <ul>
-          <li>It works on any phone</li>
-          <li>Neighbours can undo it</li>
-          <li>No permit takes over a month</li>
-        </ul>
-      </div>
-      <ul className="teams">
-        {TEAMS.map(({ name, description }, i) => <li key={name} className="team" style={teamColor(i)}><h3>{name}</h3><p>{description}</p></li>)}
-      </ul>
-    </div>
-  );
-}
-
-function BuildingScene() {
-  return (
-    <ul className="teams">
-      {TEAMS.map(({ name, still, progress }, i) => (
-        <li key={name} className="team" style={teamColor(i)}>
-          {i === 0 ? <div className="monitor done"><img src={still} alt="" /><span>Film ready</span></div> : <p className="monitor building">{progress}</p>}
-          <h3>{name}</h3>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function DemoDayScene() {
-  return (
-    <>
-      <ul className="flags">
-        {TEAMS.map(({ name }, i) => <li key={name} style={teamColor(i)} className={i === 0 ? "" : "off"}>{name}</li>)}
-      </ul>
-      <Screening still={lanterns} alt="A night market lit by paper lanterns, on a lot between brick buildings" notes={LANTERN_NOTES} />
-    </>
-  );
-}
-
-function WinnerScene() {
-  return (
-    <div className="winner" style={teamColor(1)}>
-      <div>
-        <span>Winner</span>
-        <strong>Rain Room</strong>
-        <p>The only film where the lot is useful on a bad day.</p>
-      </div>
-      <img src={garden} alt="A rain garden with stepping stones in the middle of a city block" />
+      {signingIn && <Dialog title="Sign in" onClose={() => setSigningIn(false)}><SignInForm onSignedIn={() => navigation.navigate("/")} /></Dialog>}
     </div>
   );
 }
@@ -286,7 +196,7 @@ function PoC() {
   const [starred, setStarred] = useState([0, 2]);
   const toggle = (i: number) => setStarred((all) => (all.includes(i) ? all.filter((n) => n !== i) : [...all, i].sort()));
   return (
-    <section className="poc" id="-findings">
+    <section className="poc" id="findings">
       <h2>Star what matters, and the prompt for the first build follows</h2>
       <div className="findings">
         <h3>What Lotview found</h3>

@@ -7,7 +7,7 @@ const SIGN_IN_ERRORS: Record<string, string> = {
   OTHER_ERROR: "Couldn't reach the server. Try again.",
 };
 
-export function SignInForm() {
+export function SignInForm({ onSignedIn }: { onSignedIn?: () => void }) {
   const { signIn, pending } = useSignInWithUsernamePassword(api.auth);
   const [error, setError] = useState("");
 
@@ -17,6 +17,7 @@ export function SignInForm() {
     const result = await signIn({ username: String(form.get("username")), password: String(form.get("password")) });
     if (result.status === "error")
       setError(SIGN_IN_ERRORS[result.userError.error] ?? "That username and password don't match.");
+    else onSignedIn?.();
   };
 
   return (

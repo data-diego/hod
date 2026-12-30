@@ -1,6 +1,6 @@
 # Design system
 
-Engraved stone under a clear sky: a Greek theatre that shows films. See every component at `/-/design` (`src/DesignSystem.tsx`), which works signed out.
+Engraved stone under a clear sky: a Greek theatre that shows films. See every component at `/design` (`src/DesignSystem.tsx`), which works signed out.
 
 It covers the panel and the landing. The films don't follow it: each team picks its own look.
 
@@ -18,7 +18,7 @@ It covers the panel and the landing. The films don't follow it: each team picks 
 - White text goes on `.sky`, which darkens the top of the image so small text stays readable. Don't put text straight on the clouds.
 - Main buttons are ink on sand. On the sky use `.light` for the main one and `.glass` for the rest.
 - The landing is light in both themes. The stage is dark in both. The rest follows the viewer.
-- Motion only confirms or sets the scene, and stops under `prefers-reduced-motion`.
+- Motion only confirms or sets the scene, and stops under `prefers-reduced-motion`. The one exception is the story on the landing (`src/story/`), where it carries the message: the tiles of one brief become ten films, nine fall, and all of them build a temple around the last one. There it jumps from act to act instead. The loader (`src/Loading.tsx`) tells the same story small, and stands still as a temple.
 
 ## Artwork (`src/art/`)
 

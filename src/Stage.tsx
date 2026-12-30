@@ -4,6 +4,7 @@ import { api } from "../convex/_generated/api";
 import type { Doc, Id } from "../convex/_generated/dataModel";
 import { Comments } from "./Comments";
 import { stageHref, teamSlug } from "./links";
+import { Loading } from "./Loading";
 import { clock, CopyCommand, Dialog, FormDialog, IconButton, STAR, teamColor, TextForm, TRASH } from "./ui";
 
 const SECONDS_ON_SCREEN = 6;
@@ -17,7 +18,7 @@ export function Stage({ slug, teamSlug: wanted }: { slug: string; teamSlug?: str
   const data = useQuery(api.events.get, { slug });
   const crown = useMutation(api.events.crown);
   const [crowning, setCrowning] = useState(false);
-  if (data === undefined) return <p className="empty">Loading…</p>;
+  if (data === undefined) return <Loading />;
 
   const teams = data?.teams ?? [];
   const index = teams.findIndex((t) => (wanted ? t._id === wanted || teamSlug(teams, t) === wanted : t.entry));

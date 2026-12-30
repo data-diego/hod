@@ -1,12 +1,15 @@
 import { ConvexError } from "convex/values";
 import { internal } from "./_generated/api";
+import type { Id } from "./_generated/dataModel";
 import { type ActionCtx, env, httpAction } from "./_generated/server";
+import { hashOf } from "./oauth";
 
 const PROTOCOL_VERSION = "2025-06-18";
 
 const INSTRUCTIONS = `HoD (Hackathon on Demand): a person hosts an event with a challenge and any number of teams. Each team is one agent that turns its description into a narrated film of the product, within the caveats of the challenge, plus a list of findings. Nothing is built: the film is the entry. People judge; you never rank entries or name a winner.
 The host stars the findings that matter and deletes the rest. To answer "how would this really work?" or "did they meet the caveats?", read buildNotes in get_entry.
-Times ("at") are seconds into the film.`;
+Times ("at") are seconds into the film.
+Writing the challenge, adding teams and answering questions about an entry need only these tools. Making a film also needs the kit, a terminal, and keys for ElevenLabs and OpenRouter: work inside a clone of https://github.com/data-diego/hod and follow .claude/skills/hackathon/SKILL.md there. If the person has no clone, offer to make one with the steps under "What you need" and "Get the film kit" in its README.`;
 
 const id = (of: string) => ({ type: "string", description: `Id of the ${of}` });
 const text = (description: string) => ({ type: "string", description });
@@ -29,7 +32,7 @@ type Tool = {
 const TOOLS: Record<string, Tool> = {
   list_events: {
     description: "List events, newest first.",
-    run: (ctx) => ctx.runQuery(internal.agent.listEvents, {}),
+    run: (ctx, { userId }) => ctx.runQuery(internal.agent.listEvents, { userId }),
   },
   get_event: {
     description: "Read an event: the challenge, the ElevenLabs voice and language its films are narrated in, its teams with their progress and entries, the admins' comments (about one team when they have a teamId, about the whole event when they don't), and the winner if there is one.",
@@ -132,13 +135,23 @@ const TOOLS: Record<string, Tool> = {
   },
 };
 
-const digest = async (value: string) =>
-  new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value))).join();
+type Caller = { userId?: Id<"users"> };
 
-async function isAuthorized(request: Request) {
-  if (!env.MCP_KEY) return false;
-  const header = request.headers.get("Authorization") ?? "";
-  return (await digest(header)) === (await digest(`Bearer ${env.MCP_KEY}`));
+async function callerOf(ctx: ActionCtx, request: Request): Promise<Caller | null> {
+  const token = /^Bearer (.+)$/i.exec(request.headers.get("Authorization") ?? "")?.[1];
+  if (!token) return null;
+  const hash = await hashOf(token);
+  if (env.MCP_KEY && hash === (await hashOf(env.MCP_KEY))) return {};
+  const access = await ctx.runQuery(internal.oauth.accessOf, { hash });
+  return access && access.expiresAt > Date.now() ? { userId: access.userId } : null;
+}
+
+function askToSignIn(request: Request) {
+  const problem = request.headers.has("Authorization") ? 'error="invalid_token", ' : "";
+  const headers = env.PANEL_URL
+    ? { "WWW-Authenticate": `Bearer ${problem}resource_metadata="${env.PANEL_URL}/.well-known/oauth-protected-resource/mcp"` }
+    : undefined;
+  return new Response("Unauthorized", { status: 401, headers });
 }
 
 async function callTool(ctx: ActionCtx, name: string, args: Args) {
@@ -154,8 +167,12 @@ async function callTool(ctx: ActionCtx, name: string, args: Args) {
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
+export const explain = httpAction(async () =>
+  new Response(`This is the address of an MCP server: add it to your agent. ${env.PANEL_URL ?? ""}/agent shows how.\n`, { status: 405, headers: { Allow: "POST" } }));
+
 export const handle = httpAction(async (ctx, request) => {
-  if (!(await isAuthorized(request))) return new Response("Unauthorized", { status: 401 });
+  const caller = await callerOf(ctx, request);
+  if (!caller) return askToSignIn(request);
 
   const message: unknown = await request.json().catch(() => null);
   if (!isObject(message) || typeof message.method !== "string") return new Response("Bad request", { status: 400 });
@@ -190,7 +207,7 @@ export const handle = httpAction(async (ctx, request) => {
       const { name, arguments: args = {} } = params;
       if (typeof name !== "string" || !Object.hasOwn(TOOLS, name) || !isObject(args))
         return reply({ error: { code: -32602, message: `Unknown tool or bad arguments: ${String(name)}` } });
-      return reply({ result: await callTool(ctx, name, args) });
+      return reply({ result: await callTool(ctx, name, { ...args, userId: caller.userId }) });
     }
     default:
       return reply({ error: { code: -32601, message: `Unknown method: ${message.method}` } });

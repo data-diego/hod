@@ -6,6 +6,7 @@
 .shown .phases { width: fit-content; }
 .shown .team h3 { flex: none; }
 .shown .monitor img { width: 100%; height: 100%; object-fit: cover; }
+.waiting { contain: layout; height: 340px; }
 .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 18px 14px; }
 .swatches li { display: grid; align-content: start; gap: 2px; }
 .swatches i { height: 84px; margin-bottom: 6px; border-radius: var(--r-media); border: 1px solid var(--line); }

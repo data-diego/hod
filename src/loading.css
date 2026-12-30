@@ -1,0 +1,26 @@
+.loading { --loop: 3.8s; position: fixed; inset: 0; z-index: 1; display: grid; place-items: center; font-size: clamp(9px, 1.9vmin, 15px); perspective: 46em; pointer-events: none; animation: loading-in 0.3s calc(0.12s + var(--offset)) backwards; }
+.loading > div { position: relative; width: 19em; height: 15em; transform-style: preserve-3d; animation: loading-sway calc(var(--loop) * 2) ease-in-out var(--offset) infinite; }
+.loading i {
+  position: absolute; width: 0.92em; height: 0.92em; border-radius: 0.12em; background: var(--to); --from: light-dark(#fff, #f8eedd);
+  --delay: calc(var(--late) * 0.42s - 0.3s + var(--offset));
+  animation: loading-fly var(--loop) var(--delay) infinite both, loading-tint var(--loop) var(--delay) infinite both;
+}
+.loading .s { --to: color-mix(in srgb, var(--stone), #f6d9a4 var(--shade)); }
+.loading .b { --to: color-mix(in srgb, var(--sky-deep), var(--sky) calc(var(--shade) * 1.4)); }
+.loading .f { --to: light-dark(var(--night), #2a3b55); }
+.loading .from-i { --from: var(--basalt); }
+.loading .from-o { --from: var(--stone); }
+.loading .from-l { --from: #a89c8a; }
+.loading .from-b { --from: var(--sky-deep); }
+.loading .f::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--team); opacity: 0; animation: loading-film var(--loop) calc(var(--column) * 0.07s - 0.5s + var(--offset)) infinite; }
+
+@keyframes loading-in { from { opacity: 0; } }
+@keyframes loading-sway { 0%, 100% { transform: rotateX(8deg) rotateY(-20deg); } 50% { transform: rotateX(8deg) rotateY(20deg); } }
+@keyframes loading-fly {
+  0%, 12% { transform: translate3d(var(--x), var(--y), 0); animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
+  27% { transform: translate3d(calc(var(--x) / 2 + var(--burst-x)), calc(var(--y) / 2 + var(--burst-y)), var(--burst-z)) rotate3d(1, 1, 0.4, var(--turn)); animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1.15); }
+  46%, 82% { transform: translate3d(0, 0, 0); animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1); }
+  100% { transform: translate3d(var(--x), var(--y), 0); }
+}
+@keyframes loading-tint { 0%, 18%, 98% { background: var(--from); } 38%, 84% { background: var(--to); } }
+@keyframes loading-film { 0%, 50%, 60%, 70%, 80%, 86%, 100% { opacity: 0; } 54%, 65%, 75% { opacity: 1; } }

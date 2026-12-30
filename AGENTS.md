@@ -11,9 +11,10 @@ A panel where people host hackathons. Each agent team turns its description into
 
 ## Layout
 
-- `convex/`: backend. `model.ts` holds the rules; `events.ts`, `notes.ts`, `comments.ts` and `findings.ts` serve the panel (signed-in admins), `agent.ts` and `mcp.ts` serve agents (bearer key).
+- `convex/`: backend. `model.ts` holds the rules; `events.ts`, `notes.ts`, `comments.ts` and `findings.ts` serve the panel (signed-in admins), `agent.ts` and `mcp.ts` serve agents, which sign in through `oauth.ts` as one admin or bring the server's key.
+- `nginx.conf`: passes `/mcp`, `/token`, `/register` and the OAuth discovery files to Convex, so agents only know the panel's address. `vite.config.ts` does the same in development. A new path of the site goes in `convex/slug.ts`, so no hackathon takes it.
 - `src/`: the landing and the panel, React and plain CSS. Read `DESIGN.md` before you change how they look.
-- `.claude/skills/hackathon`: how an event runs, `narrate.mjs`, the ElevenLabs voice, `hear.mjs`, which checks its pronunciation, and `source.mjs`, which saves and restores a film's code. `.claude/agents`: the team and scout roles.
+- `.claude/skills/hackathon`: how an event runs, `narrate.mjs`, the ElevenLabs voice, `hear.mjs`, which checks its pronunciation, and `source.mjs`, which saves and restores a film's code. `.claude/agents`: the team and scout roles. `.agents/skills` links to the skills for Codex.
 - `.claude/skills/cinetic`: vendored from github.com/Leonxlnx/cinetic at 3f7836b (MIT). Don't edit it; replace the folder to update.
 - `projects/<eventId>/<teamId>/`: one team's work. `projects/node_modules` is shared by every film.
 

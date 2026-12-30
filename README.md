@@ -14,7 +14,7 @@ See it at [hod.datadiego.com](https://hod.datadiego.com).
 
 ![The landing: Greek temples under a blue sky, with a hackathon between them](docs/landing.webp)
 
-1. **Teams.** Write the challenge, with the caveats everyone must meet, and add teams. Each has a name and a description of its idea. Claude Code can do this for you.
+1. **Teams.** Write the challenge, with the caveats everyone must meet, and add teams. Each has a name and a description of its idea. Your agent can do this for you.
 2. **Building.** Press "Start building", pick the narrator and paste the command in a terminal. One agent per team writes the script, records the voice, animates the film and lists what it found. You watch their progress live.
 3. **Demo day.** Watch the films on the stage. Scouts, one more agent per film, pin notes to the moments that deserve a second look. Add your own notes and ask them to reply.
 4. **Winner.** You pick it: agents never rank entries. Star the findings that matter, and they become the prompt for a first proof of concept.
@@ -23,44 +23,40 @@ See it at [hod.datadiego.com](https://hod.datadiego.com).
 
 ## What you need
 
-- [Claude Code](https://claude.com/claude-code), which runs the agents. Each team uses two, on Opus.
-- Node 24, [pnpm](https://pnpm.io) and `ffmpeg`. Films have only been made on macOS: rendering takes turns with `lockf`, which Linux doesn't have.
+- An agent: [Claude Code](https://claude.com/claude-code) or [Codex](https://openai.com/codex), on a generous plan. Each team uses two agents on a top model. Every film so far was made with Claude Code on Opus; Codex has the same instructions, but hasn't made one yet.
 - An [ElevenLabs](https://elevenlabs.io) key for the voices, and an [OpenRouter](https://openrouter.ai) key to check their pronunciation.
-- [Convex](https://convex.dev) for the backend. It can run on your machine without an account.
+- Node 24 and `ffmpeg`. Films have only been made on macOS: rendering takes turns with `lockf`, which Linux doesn't have.
+- An account on a panel: from the admin of [hod.datadiego.com](https://hod.datadiego.com), or on your own (see "Run your own").
 
-Every film costs Claude usage and ElevenLabs credits, so start with two teams.
+Every film costs plan usage and ElevenLabs credits, so start with two teams.
 
-## Run it
+## Connect your agent
+
+```sh
+claude mcp add -s user -t http hackathons https://hod.datadiego.com/mcp
+claude mcp login hackathons
+```
+
+In Codex, `codex mcp add hackathons --url https://hod.datadiego.com/mcp` does both. Your browser opens, you sign in to the panel, and the agent can reach the hackathons you can open. See the connected ones, and disconnect them, at `/connect`.
+
+Keep the name `hackathons`: the skill and its agents look for it. This is enough to write a challenge, add teams and ask about their entries.
+
+## Get the film kit
+
+The films are made on your computer, from a clone of this repo:
 
 ```sh
 git clone https://github.com/data-diego/hod && cd hod
-pnpm install
 (cd projects && npm ci)   # Remotion and friends, shared by every film
-pnpm dev                  # Convex and the panel
 ```
 
-Sign-up is closed, so create each admin from the terminal. The password needs 8 characters or more:
-
-```sh
-pnpm exec convex run admins:create '{"username":"…","password":"…"}'
-```
-
-Then give Claude Code access to it. `VITE_CONVEX_SITE_URL` in `.env.local` is the address of your backend:
-
-```sh
-KEY=$(openssl rand -hex 24)
-pnpm exec convex env set MCP_KEY "$KEY"
-pnpm exec convex env set PANEL_URL http://localhost:5173
-claude mcp add -s user -t http hackathons <VITE_CONVEX_SITE_URL>/mcp -H "Authorization: Bearer $KEY"
-```
-
-Keep the name `hackathons`: the agents look for it. The key gives full access to every hackathon, and setting a new one revokes it.
-
-Put `ELEVENLABS_API_KEY` and `OPENROUTER_API_KEY` in the shell that runs the teams, open Claude Code in this folder and say what your hackathon is about:
+Put `ELEVENLABS_API_KEY` and `OPENROUTER_API_KEY` in the shell that runs the teams, open your agent in this folder and say what your hackathon is about:
 
 ```
 /hackathon ideas to make our clinic's waiting room less stressful
 ```
+
+In Codex, write `$hackathon` instead.
 
 ## Change a film later
 
@@ -74,11 +70,39 @@ Films are code, made with [Remotion](https://remotion.dev). Each team saves its 
 
 ## Who sees what
 
-A hackathon you create in the panel is yours: only you can open it until you press "Share" and pick other admins. They can do everything you can, except share it or delete it. Hackathons created over the MCP are open to every admin until one of them saves its sharing and becomes its host.
+A hackathon you create in the panel is yours: only you can open it until you press "Share" and pick other admins. They can do everything you can, except share it or delete it. An agent you connect can open the same hackathons as you, and those it creates are yours. Hackathons created with the server's key are open to every admin until one of them saves its sharing and becomes its host.
+
+## Run your own
+
+It needs [pnpm](https://pnpm.io) and [Convex](https://convex.dev), which can run on your machine without an account.
+
+```sh
+pnpm install
+pnpm dev   # Convex and the panel
+pnpm exec convex env set PANEL_URL http://localhost:5173
+```
+
+`PANEL_URL` is the address people open. Agents sign in there, so it has to match, without a slash at the end.
+
+Sign-up is closed, so create each admin from the terminal. The password needs 8 characters or more:
+
+```sh
+pnpm exec convex run admins:create '{"username":"…","password":"…"}'
+```
+
+Then connect your agent as above, with your own address before `/mcp`.
+
+An agent that can't open a browser can bring a key instead. It opens every hackathon, and setting a new one revokes it:
+
+```sh
+KEY=$(openssl rand -hex 24)
+pnpm exec convex env set MCP_KEY "$KEY"
+claude mcp add -s user -t http hackathons http://localhost:5173/mcp -H "Authorization: Bearer $KEY"
+```
 
 ## Deployment
 
-The `Dockerfile` serves the panel with nginx. Build it with your Convex address, and with the path of this repo on the machine where you paste commands:
+The `Dockerfile` serves the panel with nginx, which also passes `/mcp` and the agents' sign-in to Convex. Build it with your Convex address, and with the path of this repo on the machine where you paste commands:
 
 ```sh
 docker build --build-arg VITE_CONVEX_URL=https://<deployment>.convex.cloud --build-arg REPO_PATH=~/code/hod -t hod .
@@ -88,7 +112,7 @@ docker build --build-arg VITE_CONVEX_URL=https://<deployment>.convex.cloud --bui
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). `DESIGN.md` covers the look, and `/-/design` in the panel shows it live.
+See [CONTRIBUTING.md](CONTRIBUTING.md). `DESIGN.md` covers the look, and `/design` in the panel shows it live.
 
 ## Licence
 

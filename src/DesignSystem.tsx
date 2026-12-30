@@ -1,6 +1,7 @@
 import { type ReactNode, useState } from "react";
 import lanterns from "./art/still-lanterns.webp";
 import "./design.css";
+import { Loading } from "./Loading";
 import { ConfirmDialog, IconButton, Logo, PHASES, STAR, teamColor, TextForm, TRASH } from "./ui";
 
 const PIGMENTS = [
@@ -79,8 +80,12 @@ export function DesignSystem() {
           <ul className="teams">
             <li className="team" style={teamColor(3)}><p className="monitor">Waiting</p><h3>Paper Block</h3></li>
             <li className="team" style={teamColor(1)}><p className="monitor building">Animating the first storm</p><h3>Rain Room</h3></li>
-            <li className="team" style={teamColor(0)}><a className="monitor" href="/-/design"><img src={lanterns} alt="" /><span>Watch</span></a><h3>Lantern Row</h3></li>
+            <li className="team" style={teamColor(0)}><a className="monitor" href="/design"><img src={lanterns} alt="" /><span>Watch</span></a><h3>Lantern Row</h3></li>
           </ul>
+        </Specimen>
+
+        <Specimen title="Loading" note="A brief becomes a temple while a page loads. It sits in the middle of the window.">
+          <div className="waiting"><Loading /></div>
         </Specimen>
 
         <Specimen title="Notes" note="The colour says who is talking.">
