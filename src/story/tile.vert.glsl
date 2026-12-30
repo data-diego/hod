@@ -8,6 +8,7 @@ attribute vec4 aSeed;
 attribute vec4 aRole;
 
 uniform float uAct;
+uniform float uReveal;
 uniform float uTime;
 uniform vec4 uSizes;
 uniform vec2 uPage;
@@ -36,6 +37,7 @@ void main() {
   float winner = aRole.y;
   vec3 drift = aSeed.xyz - 0.5;
 
+  float unrevealed = pow(1.0 - leg(uReveal, mix(1.0 - aPage.y, aSeed.z, 0.25), 1.2), 3.0);
   float spread = smoothstep(0.0, 1.0, leg(uAct, mix(filmIndex / 9.0, aSeed.x, 0.45), 1.1));
   float falling = leg(uAct - 1.0, mix(fract(filmIndex * 0.37), aSeed.y, 0.4), 0.9);
   float fall = mix(falling * falling, smoothstep(0.0, 1.0, falling), winner);
@@ -43,21 +45,22 @@ void main() {
 
   vec3 bob = vec3(0.0, sin(uTime * 0.9 + filmIndex * 1.7) * 0.9, sin(uTime * 0.7 + filmIndex) * 1.6) * (1.0 - fall);
   vec3 at = aBrief + vec3(0.0, sin(uTime * 0.8) * 0.7, sin((aBrief.x + position.x * uSizes.x) * 0.09 + uTime * 0.8) * 1.3);
+  at += (drift * vec3(50.0, 30.0, 60.0) + vec3(0.0, -60.0, 20.0)) * unrevealed;
   at = mix(at, aFilm + bob, spread) + (drift * vec3(50.0, 60.0, 90.0) + vec3(0.0, 0.0, 26.0)) * sin(spread * PI);
   at = mix(at, aFallen, fall) + drift * vec3(16.0, 0.0, 22.0) * sin(fall * PI) * (1.0 - winner);
   at = mix(at, aBuilt, build) + (drift * vec3(56.0, 30.0, 56.0) + vec3(0.0, 24.0, 0.0)) * sin(build * PI) * (1.0 - winner);
 
-  float size = mix(uSizes.x, uSizes.y, spread);
+  float size = mix(uSizes.x * (1.0 - unrevealed), uSizes.y, spread);
   size = mix(size, mix(uSizes.y, uSizes.z, winner), fall);
   size = mix(size, uSizes.w, build);
 
-  float angle = sin(spread * PI) * 4.0 + (fall * (1.0 - build) * (2.0 + aSeed.w * 6.0) + sin(build * PI) * 3.0) * (1.0 - winner);
+  float angle = unrevealed * (1.0 - spread) * 5.0 + sin(spread * PI) * 4.0 + (fall * (1.0 - build) * (2.0 + aSeed.w * 6.0) + sin(build * PI) * 3.0) * (1.0 - winner);
   mat3 spin = turn(drift + vec3(0.001), angle);
   vNormal = spin * normal;
   vBrief = 1.0 - smoothstep(0.35, 0.8, spread);
   vPage = aPage + vec2(position.x, -position.y) / uPage;
   vStone = build * (1.0 - winner);
-  float isClothEdge = (1.0 - abs(normal.z)) * step(spread, 0.0);
+  float isClothEdge = (1.0 - abs(normal.z)) * step(spread + unrevealed, 0.0);
 
   vec3 filmColor = texture2D(uReel, aCell).rgb;
   float grey = dot(filmColor, vec3(0.3, 0.59, 0.11));

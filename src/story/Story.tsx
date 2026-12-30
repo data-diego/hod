@@ -3,8 +3,8 @@ import "./story.css";
 
 const ACTS = [
   { title: "It starts with one brief", text: "The problem, the limits, and what you know about the people in it." },
-  { title: "Every team films a different answer", text: "Ten short pitches, each with its own story, look and voice. Nobody has written code yet." },
-  { title: "Weak ideas fall while they are cheap", text: "You watch, leave notes and let nine of them go. All you lose is film." },
+  { title: "Every team films a different answer", text: "Ten short pitches, each with its own story, look and voice." },
+  { title: "Weak ideas fall while they are cheap", text: "You watch, leave notes and let nine of them go." },
   { title: "Then you build one", text: "The findings you starred become the prompt for the first build." },
 ];
 

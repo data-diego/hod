@@ -38,7 +38,7 @@ const NEEDS = [
 
 const REASONS = [
   { title: "Building is the easy part", text: "An agent will build whatever you ask for, including the wrong thing, and it will look finished. By then you have code to defend instead of a question to answer." },
-  { title: "Agents can see now", text: "They draw a frame, look at it and fix it. That makes film a good first draft: you watch someone use the product, a voice tells you why it matters, and a weak idea shows within a minute." },
+  { title: "Agents can see now", text: "They draw a frame, look at it and fix it. That makes film a good first draft: you watch someone use the product, and a voice tells you why it matters." },
   { title: "You bring the brief", text: "Write the problem, the limits and what you know about the people in it. Each team pitches a different way through. If none is right, change the brief and send them in again." },
 ];
 
@@ -90,11 +90,11 @@ export function Landing({ isSignedIn }: { isSignedIn: boolean }) {
         <section className="agent" id="agent">
           <div>
             <h2>It all runs in your agent</h2>
-            <p>Connect Claude Code or Codex and sign in. Your agent writes the brief with you, sends in the teams and brings back their films. You watch and decide here.</p>
+            <p>Connect Claude Code or Codex and sign in. Your agent writes the brief with you, sends in the teams and brings back their films.</p>
             <dl>
               {NEEDS.map(({ name, role }) => <div key={name}><dt>{name}</dt><dd>{role}</dd></div>)}
             </dl>
-            <p>Any agent that speaks MCP can plan a hackathon. To make the films it also needs <a href={`${REPOSITORY}#get-the-film-kit`}>the film kit</a>, which so far has only run in Claude Code on a Mac.</p>
+            <p>To make the films, your agent also needs <a href={`${REPOSITORY}#get-the-film-kit`}>the film kit</a>.</p>
           </div>
           <ConnectSteps />
         </section>

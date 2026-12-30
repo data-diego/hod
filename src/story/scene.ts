@@ -17,6 +17,7 @@ const CAPTION_SHARE = 0.27;
 const FRAMES_PER_SECOND = 12;
 const PATH_ROWS = 12;
 const BRIEF_OVERLAP = 1.03;
+const REVEAL_SECONDS = 1.8;
 const { clamp, smoothstep, lerp, damp } = MathUtils;
 
 type View = { width: number; height: number; y: number; yaw: number; pitch: number };
@@ -66,7 +67,11 @@ export function playStory(section: HTMLElement, canvas: HTMLCanvasElement, onAct
   briefTexture.flipY = false;
   briefTexture.minFilter = LinearMipmapLinearFilter;
   briefTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
-  drawBrief(paper).then(() => { briefTexture.needsUpdate = true; });
+  let isBriefDrawn = false;
+  drawBrief(paper).then(() => {
+    briefTexture.needsUpdate = true;
+    isBriefDrawn = true;
+  });
 
   const shadow = floorShadow();
   world.add(shadow);
@@ -76,6 +81,7 @@ export function playStory(section: HTMLElement, canvas: HTMLCanvasElement, onAct
   world.add(tiles);
 
   let act = storyAct(section);
+  let reveal = 0;
   let shown: number | null | undefined;
   let lastTime = 0;
   let lastFrame = -1;
@@ -104,6 +110,8 @@ export function playStory(section: HTMLElement, canvas: HTMLCanvasElement, onAct
 
     const target = storyAct(section);
     act = isStill.matches ? Math.round(target) : damp(act, target, 7, elapsed);
+    if (isStill.matches) reveal = 1;
+    else if (isBriefDrawn) reveal = Math.min(1, reveal + elapsed / REVEAL_SECONDS);
     const nearest = Math.round(act);
     const current = Math.abs(act - nearest) < 0.3 ? nearest : null;
     if (current !== shown) onAct((shown = current));
@@ -121,6 +129,7 @@ export function playStory(section: HTMLElement, canvas: HTMLCanvasElement, onAct
 
     const { uniforms } = tiles.material;
     uniforms.uAct.value = act;
+    uniforms.uReveal.value = reveal;
     uniforms.uTime.value = isStill.matches ? 0 : seconds;
     uniforms.uHatch.value = 5 * renderer.getPixelRatio();
     shadow.material.uniforms.uStrength.value = 0.5 * smoothstep(act, 2.3, 3);
@@ -295,6 +304,7 @@ function tileMesh({ tiles, shelves, heap }: typeof WIDE, reel: Texture, brief: T
     fragmentShader: tileFragment,
     uniforms: {
       uAct: { value: 0 },
+      uReveal: { value: 0 },
       uTime: { value: 0 },
       uHatch: { value: 5 },
       uSizes: { value: new Vector4(pagePitch * BRIEF_OVERLAP, pitch * 0.93, pitch * 0.93 * WINNER_ZOOM, pitch) },
