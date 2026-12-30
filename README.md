@@ -2,9 +2,13 @@
 
 Host a hackathon where every entry is a film. You write the challenge, each team of AI agents turns one idea into a short narrated film, and people pick the winner. Nobody builds a product until you know which one you want.
 
-![The landing: a Greek theatre under a blue sky, with a hackathon on its screen](docs/landing.webp)
+[![A finger drags through the hours of a day on a phone. The smoke in a drawn window clears, the window opens at three in the afternoon, and a grandmother opens the real one.](docs/ventana.webp)](docs/ventana.mp4)
+
+**[Watch Ventana with sound](docs/ventana.mp4)** (1:38, in Spanish). Wood smoke covers Coyhaique, a city in southern Chile, every winter. Nelda has to air the room where a baby sleeps, and Ventana shows her the hour to do it. One agent wrote, narrated and animated it, for a challenge about making the coming city visible.
 
 ## How it works
+
+![The landing: Greek temples under a blue sky, with a hackathon between them](docs/landing.webp)
 
 1. **Teams.** Write the challenge, with the caveats everyone must meet, and add teams. Each has a name and a description of its idea. Claude Code can do this for you.
 2. **Building.** Press "Start building", pick the narrator and paste the command in a terminal. One agent per team writes the script, records the voice, animates the film and lists what it found. You watch their progress live.
@@ -87,4 +91,5 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). `DESIGN.md` covers the look, and `/-/des
 [MIT](LICENSE), except what others made:
 
 - `.claude/skills/cinetic` is [Cinetic](https://github.com/Leonxlnx/cinetic), under its own MIT licence.
+- `docs/ventana.mp4` has music by Eugenio Mininni ("Daniel & Me") and sound effects from [Mixkit](https://mixkit.co/license/), under Mixkit's licences, and effects by [Kenney](https://kenney.nl) (CC0). Its air measurements come from [SINCA](https://sinca.mma.gob.cl), Chile's air quality network. The forecast is a test and the people are invented.
 - Remotion has [its own licence](https://remotion.dev/license). It is free for individuals and small companies; larger ones need to buy one.
