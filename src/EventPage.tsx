@@ -30,7 +30,7 @@ export function EventPage({ slug }: { slug: string }) {
   const comments = useQuery(api.comments.list, data ? { eventId: data.event._id } : "skip") ?? [];
   const [open, setOpen] = useState<Open | null>(null);
   if (data === undefined) return <Loading />;
-  if (data === null) return <p className="empty">This hackathon doesn't exist. <a href="/">Back</a></p>;
+  if (data === null) return <p className="empty">This hackathon doesn't exist. <a href="/dashboard">Back</a></p>;
 
   const { event, teams, hosting } = data;
   const eventId = event._id;
@@ -188,7 +188,7 @@ function EventDialog({ open, data: { event, teams }, onClose }: { open: Open; da
           body="Its teams, films, findings, notes and comments can't be recovered."
           onConfirm={async () => {
             await remove({ eventId });
-            navigation.navigate("/");
+            navigation.navigate("/dashboard");
           }} />
       );
   }

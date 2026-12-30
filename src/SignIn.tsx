@@ -17,7 +17,7 @@ const SIGN_UP_ERRORS: Record<string, string> = {
   PASSWORD_TOO_COMMON: "Too many people use that password. Pick another.",
 };
 
-export function SignInForm({ onSignedIn }: { onSignedIn?: () => void }) {
+export function SignInForm() {
   const { signIn, pending: signingIn } = useSignInWithUsernamePassword(api.auth);
   const { signUp, pending: signingUp } = useSignUpWithUsernamePassword(api.auth);
   const [isNew, setIsNew] = useState(false);
@@ -37,7 +37,6 @@ export function SignInForm({ onSignedIn }: { onSignedIn?: () => void }) {
     const credentials = { username: String(form.get("email")).trim(), password: String(form.get("password")) };
     const result = await (isNew ? signUp(credentials) : signIn(credentials));
     if (result.status === "error") setError(explain(result.userError));
-    else onSignedIn?.();
   };
 
   return (

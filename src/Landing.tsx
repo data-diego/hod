@@ -51,10 +51,13 @@ export function showSection(path: string, behavior?: ScrollBehavior) {
 export function Landing({ isSignedIn }: { isSignedIn: boolean }) {
   const [signingIn, setSigningIn] = useState(false);
   const enter = (look: string) => isSignedIn
-    ? <a className={`button ${look}`} href="/">Your hackathons</a>
+    ? <a className={`button ${look}`} href="/dashboard">Your hackathons</a>
     : <button className={look} onClick={() => setSigningIn(true)}>Sign in</button>;
 
   useEffect(() => showSection(location.pathname, "instant"), []);
+  useEffect(() => {
+    if (signingIn && isSignedIn) navigation.navigate("/dashboard");
+  }, [signingIn, isSignedIn]);
 
   return (
     <div className="landing">
@@ -141,7 +144,7 @@ export function Landing({ isSignedIn }: { isSignedIn: boolean }) {
         </div>
       </footer>
 
-      {signingIn && <Dialog title="Sign in or create an account" onClose={() => setSigningIn(false)}><SignInForm onSignedIn={() => navigation.navigate("/")} /></Dialog>}
+      {signingIn && <Dialog title="Sign in or create an account" onClose={() => setSigningIn(false)}><SignInForm /></Dialog>}
     </div>
   );
 }

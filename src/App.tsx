@@ -35,19 +35,23 @@ export function App() {
   const { isLoading, isAuthenticated } = useConvexAuth();
   const path = useSyncExternalStore(onPathChange, () => location.pathname);
   const { signOut } = useAuthActions();
+  const leave = () => {
+    navigation.navigate("/");
+    void signOut();
+  };
 
   if (path === "/design") return <DesignSystem />;
   if (isLoading) return <Loading />;
   if (path === "/authorize") return <Authorize isSignedIn={isAuthenticated} />;
-  if (isSection(path) || (path === "/" && !isAuthenticated)) return <Landing isSignedIn={isAuthenticated} />;
+  if (path === "/" || isSection(path)) return <Landing isSignedIn={isAuthenticated} />;
   if (!isAuthenticated) return <SignInPage />;
   return (
     <>
       <header className="top">
-        <Logo />
+        <Logo href="/dashboard" />
         <div className="row">
           <a className="button quiet" href="/connect">Connect</a>
-          <button className="quiet" onClick={() => void signOut()}>Sign out</button>
+          <button className="quiet" onClick={leave}>Sign out</button>
         </div>
       </header>
       <main>
@@ -60,7 +64,7 @@ export function App() {
 }
 
 function Route({ path: [slug, view, team] }: { path: string[] }) {
-  if (!slug) return <EventList />;
+  if (slug === "dashboard") return <EventList />;
   if (slug === "connect") return <ConnectPage />;
   if (view === "stage") return <Stage slug={slug} teamSlug={team} />;
   return <EventPage key={slug} slug={slug} />;
@@ -71,6 +75,6 @@ class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   static getDerivedStateFromError = () => ({ failed: true });
   render() {
     if (!this.state.failed) return this.props.children;
-    return <p className="empty">This page couldn't load. <a href="/">Back</a></p>;
+    return <p className="empty">This page couldn't load. <a href="/dashboard">Back</a></p>;
   }
 }
