@@ -1,0 +1,15 @@
+body { margin: 0; overflow: hidden; }
+.card { --title: 0; position: relative; width: 1200px; height: 630px; overflow: hidden; color: var(--on-sky); }
+.day, .dusk, .shade { position: absolute; inset: 0; }
+.day { background: var(--sky) url("../src/art/sky.webp") 50% 40% / cover; }
+.dusk { background: var(--night) url("../src/art/theatre.webp") 50% 0 / 1500px auto; opacity: var(--night-share); }
+.dusk::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent, var(--night) 72%); }
+section { --night-share: 0%; position: absolute; width: 100%; }
+canvas { position: fixed; top: 0; left: 0; width: 1200px; height: 630px; transform: translate(calc(var(--title) * 262px), calc(168px - var(--title) * 80px)) scale(calc(1 + var(--title) * 0.08)); }
+.shade { background: linear-gradient(rgb(10 70 136 / 0.9), rgb(10 70 136 / 0.55) 24%, transparent 46%); opacity: calc(1 - var(--title)); }
+.shade.side { background: linear-gradient(90deg, rgb(10 70 136 / 0.9) 20%, rgb(10 70 136 / 0.78) 40%, transparent 66%); opacity: var(--title); }
+.caption { position: absolute; inset: 44px 40px auto; margin: 0; text-align: center; font: 300 76px/1 var(--serif); letter-spacing: -0.035em; }
+.title { --shown: clamp(0, var(--title) * 2 - 1, 1); position: absolute; inset: 0 auto 0 64px; display: grid; align-content: center; gap: 26px; width: 480px; opacity: var(--shown); transform: translateY(calc((1 - var(--shown)) * 24px)); }
+.title p { display: flex; align-items: center; gap: 12px; margin: 0; font: 500 28px/1 var(--sans); }
+.title svg { width: 34px; fill: currentColor; }
+.title h1 { margin: 0; font: 300 85px/0.98 var(--serif); letter-spacing: -0.042em; }

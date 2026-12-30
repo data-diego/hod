@@ -108,6 +108,8 @@ The `Dockerfile` serves the panel with nginx, which also passes `/mcp` and the a
 docker build --build-arg VITE_CONVEX_URL=https://<deployment>.convex.cloud --build-arg REPO_PATH=~/code/hod -t hod .
 ```
 
+Link previews need full addresses, so the `og:image` and `og:video` tags in `index.html` point to hod.datadiego.com. Change them to yours.
+
 `.github/workflows/ci.yml` checks every pull request. To make it also update Convex on every push to `main`, add the repository variable `CONVEX_DEPLOYMENT` (such as `prod:happy-otter-123`) and the secret `CONVEX_DEPLOY_KEY`, a deploy key of that deployment.
 
 ## Contributing
@@ -120,4 +122,5 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). `DESIGN.md` covers the look, and `/desig
 
 - `.claude/skills/cinetic` is [Cinetic](https://github.com/Leonxlnx/cinetic), under its own MIT licence.
 - `public/ventana.mp4` has music by Eugenio Mininni ("Daniel & Me") and sound effects from [Mixkit](https://mixkit.co/license/), under Mixkit's licences, and effects by [Kenney](https://kenney.nl) (CC0). Its air measurements come from [SINCA](https://sinca.mma.gob.cl), Chile's air quality network. The forecast is a test and the people are invented.
+- `public/og.mp4` has a voice and music generated with [ElevenLabs](https://elevenlabs.io).
 - Remotion has [its own licence](https://remotion.dev/license). It is free for individuals and small companies; larger ones need to buy one.
