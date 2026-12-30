@@ -12,7 +12,7 @@ See it at [hod.datadiego.com](https://hod.datadiego.com).
 
 ## How it works
 
-![The landing: Greek temples under a blue sky, with a hackathon between them](docs/landing.webp)
+![The landing: Greek temples under a blue sky, with the brief on a banner between them](docs/landing.webp)
 
 1. **Teams.** Write the challenge, with the caveats everyone must meet, and add teams. Each has a name and a description of its idea. Your agent can do this for you.
 2. **Building.** Press "Start building", pick the narrator and paste the command in a terminal. One agent per team writes the script, records the voice, animates the film and lists what it found. You watch their progress live.
