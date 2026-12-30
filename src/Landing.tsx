@@ -3,6 +3,7 @@ import { VOICES } from "../convex/voices";
 import owl from "./art/owl.webp";
 import poet from "./art/poet.webp";
 import lotview from "./art/still-lotview.webp";
+import ventana from "./art/still-ventana.webp";
 import temple from "./art/temple.webp";
 import { ConnectSteps } from "./Connect";
 import "./landing.css";
@@ -78,7 +79,7 @@ export function Landing({ isSignedIn }: { isSignedIn: boolean }) {
         <h1>Watch ten ideas before you build one</h1>
         <p className="lead">You write the brief. Teams of AI agents pitch their answers as short narrated films, while changing direction is still cheap.</p>
         <div className="row">
-          <a className="button big light" href="/ventana.mp4">Watch a film <small>in Spanish</small></a>
+          <WatchFilm />
           <a className="button big glass" href="/agent">Connect your agent</a>
         </div>
       </header>
@@ -142,6 +143,29 @@ export function Landing({ isSignedIn }: { isSignedIn: boolean }) {
 
       {signingIn && <Dialog title="Sign in or create an account" onClose={() => setSigningIn(false)}><SignInForm onSignedIn={() => navigation.navigate("/")} /></Dialog>}
     </div>
+  );
+}
+
+function WatchFilm() {
+  const viewer = useRef<HTMLDialogElement>(null);
+  const film = useRef<HTMLVideoElement>(null);
+  const open = () => {
+    viewer.current!.showModal();
+    // why: play() rejects if the viewer closes before the film loads. The controls still work.
+    film.current!.play().catch(() => {});
+  };
+  return (
+    <>
+      <button className="big light" aria-haspopup="dialog" onClick={open}>Watch a film <small>in Spanish</small></button>
+      <dialog ref={viewer} className="viewer" aria-label="Ventana, a film in Spanish" closedby="any" onClose={() => film.current!.pause()}>
+        <div className="row">
+          <h2>Ventana</h2>
+          <small>1:38, in Spanish</small>
+          <button className="glass" onClick={() => viewer.current!.close()}>Close <kbd>Esc</kbd></button>
+        </div>
+        <video ref={film} src="/ventana.mp4" poster={ventana} preload="none" controls playsInline />
+      </dialog>
+    </>
   );
 }
 
